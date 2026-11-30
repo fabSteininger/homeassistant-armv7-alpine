@@ -1,0 +1,47 @@
+#!/bin/bash
+# Build every HA release from newest back to 2026.7.0 (6.x dropped: av-16.0.1
+# cannot compile in the 2026.06.0 builder).
+# Exits on the first failed build with: notify "build-3 error"
+# On full success: notify "build-3 success"
+set -o nounset
+set -o errexit
+set -o pipefail
+cd "$(dirname "$0")"
+
+VERSIONS=(
+  2026.11.2
+  2026.11.1
+  2026.11.0
+  2026.10.4
+  2026.10.3
+  2026.10.2
+  2026.10.1
+  2026.10.0
+  2026.9.4
+  2026.9.3
+  2026.9.2
+  2026.9.1
+  2026.9.0
+  2026.8.3
+  2026.8.2
+  2026.8.1
+  2026.8.0
+  2026.7.4
+  2026.7.3
+  2026.7.2
+  2026.7.1
+  2026.7.0
+)
+
+TOTAL=${#VERSIONS[@]}
+N=0
+for VER in "${VERSIONS[@]}"; do
+  N=$((N+1))
+  HA_VERSION="$VER" HACS_TOP=100000 HACS_CHECK_INDEX=local ./build.py --wheels build-3 --python-optimize all || {
+    notify "build-3 error - $VER failed $N/$TOTAL"
+    exit 1
+  }
+  notify "build-3 $VER succeeded $N/$TOTAL"
+done
+
+notify "build-3 success"

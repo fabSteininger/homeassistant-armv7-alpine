@@ -1,0 +1,23 @@
+diff --git a/Dockerfile b/Dockerfile
+index 2e4cf7cb..f565d1bd 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -4,6 +4,7 @@
+ # To update, run python3 -m script.hassfest -p docker
+ ARG BUILD_FROM
+ FROM ${BUILD_FROM}
++ARG PIP_FIND_LINKS UV_FIND_LINKS UV_CONSTRAINT
+ 
+ LABEL \
+     io.hass.type="core" \
+@@ -57,3 +58,10 @@ RUN \
+         homeassistant/homeassistant
+ 
+ WORKDIR /config
++
++# armv7: our wheel index ahead of HA's for runtime installs (custom integrations); set last so
++# that the image build only uses the local index
++ARG EXTRA_INDEX_URL=https://wheels.home-assistant.io/musllinux-index/
++ENV \
++    PIP_EXTRA_INDEX_URL=$EXTRA_INDEX_URL \
++    UV_EXTRA_INDEX_URL=$EXTRA_INDEX_URL

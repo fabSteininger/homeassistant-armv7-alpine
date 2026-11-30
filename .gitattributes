@@ -1,0 +1,4 @@
+# Preserve patch bytes exactly: upstream files like builder/wheel.py use CRLF,
+# and core.autocrlf=input would otherwise strip the CR from patch content lines,
+# breaking `git apply` on Linux hosts.
+patches/*.patch -text

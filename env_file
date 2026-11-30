@@ -1,0 +1,11 @@
+GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=true
+GRPC_PYTHON_BUILD_WITH_CYTHON=true
+CARGO_NET_GIT_FETCH_WITH_CLI=true
+CI_BUILD=1
+ENABLE_HEADLESS=1
+REQUIRE_SQLALCHEMY_CEXT=1
+# armv7 additions: build the compiled variant of packages that otherwise fall back to pure
+# Python (official arm64 gets compiled wheels of these from PyPI, armv7 gets only pure ones)
+CHARSET_NORMALIZER_USE_MYPYC=1
+CBOR2_BUILD_C_EXTENSION=1
+REQUIRE_SPEEDUPS=1

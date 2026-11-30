@@ -1,0 +1,214 @@
+diff --git a/Dockerfile b/Dockerfile
+index 0f71413..61d06d1 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -5,6 +5,8 @@ ARG \
+     BUILD_ARCH \
+     CPYTHON_ABI \
+     PIP_EXTRA_INDEX_URL=https://wheels.home-assistant.io/musllinux-index/
++# armv7: the build tools (numpy, Cython, ...) from our index, where we have them as wheels
++ARG PIP_FIND_LINKS
+ 
+ SHELL ["/bin/bash", "-exo", "pipefail", "-c"]
+ 
+diff --git a/builder/infra.py b/builder/infra.py
+index 4e13bf7..5689c58 100644
+--- a/builder/infra.py
++++ b/builder/infra.py
+@@ -117,8 +117,12 @@ def check_existing_packages(
+     """Return the set of package names that already exist in the index."""
+     found: set[NormalizedName] = set()
+     for package, version in package_map.items():
++        # armv7: only a compiled wheel counts; a pure-Python fallback of a skip-binary package
++        # (all PyPI has for armv7) would otherwise stop its source build
+         if package in package_index and any(
+-            sub_package.version == version for sub_package in package_index[package]
++            sub_package.version == version
++            and any(tag.platform != "any" for tag in sub_package.tags)
++            for sub_package in package_index[package]
+         ):
+             found.add(package)
+     return found
+diff --git a/builder/pip.py b/builder/pip.py
+index b8b4ef6..5f85ec4 100644
+--- a/builder/pip.py
++++ b/builder/pip.py
+@@ -15,7 +15,10 @@ def build_wheels_package(
+     constraint: Path | None = None,
+ ) -> None:
+     """Build wheels from a requirements file into output."""
+-    cpu = os.cpu_count() or 4
++    # armv7: opt-in job count, for several --single builders running in parallel
++    cpu_env = os.environ.get("BUILDER_JOBS", str(os.cpu_count() or 4))
++    assert cpu_env.isdigit() and int(cpu_env) > 0, f"BUILDER_JOBS must be a positive integer, got {cpu_env!r}"
++    cpu = int(cpu_env)
+ 
+     # Modify speed
+     build_env = os.environ.copy()
+@@ -24,8 +27,13 @@ def build_wheels_package(
+     # Add constraint
+     constraint_cmd = f"--constraint {constraint}" if constraint else ""
+ 
++    # armv7: opt-in build of the pinned package alone (PIP_NO_DEPS would leak into build envs)
++    no_deps = os.environ.get("BUILDER_NO_DEPS", "0")
++    assert no_deps in ("0", "1"), f"BUILDER_NO_DEPS must be 0 or 1, got {no_deps!r}"
++    no_deps_cmd = "--no-deps" if no_deps == "1" else ""
++
+     run_command(
+-        f'pip3 wheel --no-clean --no-binary "{skip_binary}" --wheel-dir {output} '
++        f'pip3 wheel --no-clean {no_deps_cmd} --no-binary "{skip_binary}" --wheel-dir {output} '
+         f'--extra-index-url {index} {constraint_cmd} "{package}"',
+         env=build_env,
+         timeout=timeout,
+diff --git a/builder/apk.py b/builder/apk.py
+index 76506f6..6f15dae 100644
+--- a/builder/apk.py
++++ b/builder/apk.py
+@@ -9,7 +9,7 @@ def install_apks(apks: str) -> None:
+     packages = " ".join(apks.split(";"))
+ 
+     subprocess.run(  # noqa: S602
+-        f"apk add --no-progress --no-cache {packages}",
++        f"apk add --no-progress --no-cache -u {packages}",
+         shell=True,
+         check=True,
+         stdout=sys.stdout,
+diff --git a/builder/wheel.py b/builder/wheel.py
+index 75b8130..bf8590e 100644
+--- a/builder/wheel.py
++++ b/builder/wheel.py
+@@ -1,7 +1,13 @@
+ """Utils for wheel."""
+ 
++import base64
++import csv
++import hashlib
++import io
++import os
+ import re
+ import shutil
++import zipfile
+ from contextlib import suppress
+ from functools import cache
+ from pathlib import Path
+@@ -97,9 +103,80 @@ def copy_wheels_from_cache(cache_folder: Path, wheels_folder: Path) -> None:
+             shutil.copy(wheel_file, wheels_folder)
+ 
+ 
++def _canonical(name: str) -> str:
++    return re.sub(r"[-_.]+", "-", name).lower()
++
++
++def _pure_ok() -> set[str]:
++    """Projects allowed to ship a pure-Python wheel when their C extensions fail
++    to build (see pure-only.txt): their upstream fallbacks are deliberate, and
++    auditwheel has nothing to repair for them."""
++    return {
++        _canonical(part)
++        for part in os.environ.get("BUILDER_PURE_OK", "").replace(";", " ").split()
++        if part
++    }
++
++
++def _project_name(wheel_file: Path) -> str:
++    return _canonical(wheel_file.name.split("-", 1)[0])
++
++
++def _has_elf(wheel_file: Path) -> bool:
++    with zipfile.ZipFile(wheel_file) as zf:
++        names = zf.namelist()
++    return any(name.endswith(".so") or ".so." in name for name in names)
++
++
++def _keep_pure(wheel_file: Path, pure_ok: set[str]) -> bool:
++    return _project_name(wheel_file) in pure_ok and not _has_elf(wheel_file)
++
++
++def _retag_pure(wheel_file: Path) -> str:
++    """Rewrite a pure-content platform wheel (e.g. cp314-linux_armv7l with no .so
++    inside) as py3-none-any: pip on musl cannot install a glibc linux_* tag,
++    and plan.py only accepts any/musllinux wheels in the index. Returns the new
++    file name. Only stdlib is used."""
++    with zipfile.ZipFile(wheel_file) as zf:
++        items = [(info.filename, zf.read(info.filename)) for info in zf.infolist()]
++    dist_info = next(n.split("/")[0] for n, _ in items if n.split("/")[0].endswith(".dist-info"))
++    wheel_arc = f"{dist_info}/WHEEL"
++    body = [line for line in next(b for n, b in items if n == wheel_arc).decode().splitlines()]
++    body = [l for l in body if not l.startswith("Tag:") and l != "Root-Is-Purelib: false"]
++    body += ["Root-Is-Purelib: true", "Tag: py3-none-any"]
++    new_wheel = "\r\n".join(body) + "\r\n"
++    out = io.BytesIO()
++    record_arc = f"{dist_info}/RECORD"
++    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
++        for arcname, content in items:
++            if arcname in (wheel_arc, record_arc):
++                continue
++            zf.writestr(arcname, content)
++        zf.writestr(wheel_arc, new_wheel.encode())
++        digest = base64.urlsafe_b64encode(hashlib.sha256(new_wheel.encode()).digest()).decode().rstrip("=")
++        buf = io.StringIO()
++        writer = csv.writer(buf, lineterminator="\n")
++        for arcname, content in items:
++            if arcname == record_arc:
++                continue
++            if arcname == wheel_arc:
++                writer.writerow([arcname, f"sha256={digest}", len(new_wheel.encode())])
++            else:
++                d = base64.urlsafe_b64encode(hashlib.sha256(content).digest()).decode().rstrip("=")
++                writer.writerow([arcname, f"sha256={d}", len(content)])
++        writer.writerow([record_arc, "", ""])
++        zf.writestr(record_arc, buf.getvalue().encode())
++    parts = wheel_file.name.split("-")
++    new_name = f"{parts[0]}-{parts[1]}-py3-none-any.whl"
++    (wheel_file.parent / new_name).write_bytes(out.getvalue())
++    wheel_file.unlink()
++    return new_name
++
++
+ def run_auditwheel(wheels_folder: Path) -> bool:
+     """Run auditwheel to include shared library."""
+     success = True
++    pure_ok = _pure_ok()
+     with TemporaryDirectory() as temp_dir:
+         for wheel_file in wheels_folder.glob("*.whl"):
+             if not _RE_LINUX_PLATFORM.search(wheel_file.name):
+@@ -107,6 +184,13 @@ def run_auditwheel(wheels_folder: Path) -> bool:
+             try:
+                 run_command(f"auditwheel repair -w {temp_dir} {wheel_file}")
+             except CalledProcessError as err:
++                if _keep_pure(wheel_file, pure_ok):
++                    if wheel_file.name.endswith("-none-any.whl"):
++                        print(f"pure-Python wheel accepted for {wheel_file.name}: no ELF to repair", flush=True)
++                    else:
++                        new_name = _retag_pure(wheel_file)
++                        print(f"pure-Python wheel accepted for {wheel_file.name}: no ELF to repair, retagged as {new_name}", flush=True)
++                    continue
+                 print(f"Issues auditwheel {wheel_file.name}: {err!s}", flush=True)
+                 success = False
+                 wheel_file.unlink()
+@@ -116,17 +200,21 @@ def run_auditwheel(wheels_folder: Path) -> bool:
+         for wheel_file in Path(temp_dir).glob("*.whl"):
+             package = _RE_MUSLLINUX_PLATFORM.search(wheel_file.name)
+             if not package:
+-                msg = f"Wheel format error {wheel_file}"
+-                raise RuntimeError(msg)
++                print(f"Skipping wheel with unexpected format {wheel_file.name}: no musllinux tag after repair", flush=True)
++                success = False
++                continue
+             if package["arch"] != target_arch:
+-                msg = f"Wheel have wrong platform {package['arch']}"
+-                raise RuntimeError(msg)
++                print(f"Skipping wheel with wrong arch {wheel_file.name}", flush=True)
++                success = False
++                continue
+             shutil.copy(wheel_file, wheels_folder)
+ 
+     # Cleanup linux_ARCH tags
+     for wheel_file in wheels_folder.glob("*.whl"):
+         if not _RE_LINUX_PLATFORM.search(wheel_file.name):
+             continue
++        if _keep_pure(wheel_file, pure_ok):
++            continue
+         wheel_file.unlink()
+ 
+     return success

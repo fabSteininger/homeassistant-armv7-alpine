@@ -1,0 +1,57 @@
+# HACS top 5583 by downloads and home-assistant/wheels-custom-integrations' list, Home Assistant 2026.11.1 armv7, checked 2026-11-23
+# not installable or not checked: 55
+DigitallyRefined/ha-cloudflare-speed-test 0.0.17 (4634 downloads): URL requirement 'cloudflarepycli@git+https://github.com/DigitallyRefined/cloudflarepycli.git@v2.1.6-rc' not checked
+IATkachenko/HA-SleepAsAndroid v3.0.2 (2633 downloads): no custom_components/sleep_as_android/manifest.json
+EvotecIT/homeassistant-dreamelawnmower v0.2.196 (2045 downloads): would build from source (no armv7 wheel): quickjs-ng==0.17.0.1
+nicole-ashley/homeassistant-goldair-climate 0.1.3 (1676 downloads): requirements don't resolve: error: Failed to build `pytuya==7.0.6`
+mosandlt/Bosch-Smart-Home-Camera-Tool-HomeAssistant v18.1.0 (1056 downloads): no custom_components/bosch_shc_camera/manifest.json
+custom-components/sensor.stadtreinigung_hamburg v1.1.10 (512 downloads): no custom_components/stadtreinigung_hamburg/manifest.json
+Limych/ha-apparent-temperature 1.1.1 (48 downloads): no custom_components/temperature_feels_like/manifest.json
+youngaileaderslinz/HA-RAGent v0.1.1 (40 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+Limych/ha-jq300 0.10.6 (38 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+PC-Supporting-GmbH/HomeAssistant-GHL v1.7.6 (23 downloads): no custom_components/hacs_ghl/manifest.json
+satscan1/hesc-home-ev-solar-control v4.0.0-rc.1 (23 downloads): no custom_components/hesc/manifest.json
+n-IA-hane/esphome-intercom v2026.11.0 (6 downloads): no custom_components/intercom_native/manifest.json
+goruck/home-generative-agent v3.45.1 (5 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+Brunas/meteo_lt_by_brunas v0.5.10 (4 downloads): no custom_components/meteo_lt/manifest.json
+belikh/ha-lg-webos-tv v2.1.1 (3 downloads): URL requirement 'bscpylgtv@https://github.com/belikh/bscpylgtv/archive/refs/tags/v0.5.5.post1.zip' not checked
+amaximus/fkf-garbage-collection 0.12.2 (3 downloads): no custom_components/fkf_garbage_collection/manifest.json
+oooohhoo/tokit_cooker 1.0.0 (3 downloads): URL requirement 'python-miio @ git+https://github.com/oooohhoo/python-miio.git' not checked
+dckiller51/ha-astrion-custom-dashboard 2026.11.1 (2 downloads): no custom_components/astrion/manifest.json
+dorsch95/ha-eta-webservices 0.30.1 (1 downloads): no custom_components/eta_webservices/manifest.json
+3735943886/rustuya-local v0.2.3 (1 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+eduardobittencourt/tuya-camera-ha v0.4.0 (1 downloads): no custom_components/tuya_camera_bridge/manifest.json
+Kosztyk/orvibo_cloud v1.4.2 (1 downloads): no custom_components/orvibo_cloud/manifest.json
+tbclark3/ha-xweatherly v1.1.6 (0 downloads): no custom_components/xweather/manifest.json
+HomeBrainz/ha-inkVision v2.0.0 (0 downloads): no custom_components/homebrainz/manifest.json
+Smiley73/ha-scheduler 0.5.3 (0 downloads): no custom_components/scheduler/manifest.json
+stuartp44/haduco v1.11.4 (0 downloads): URL requirement 'ducopy@git+https://github.com/Sikerdebaard/ducopy.git@v17' not checked
+Sanji78/telegram_voip v2.0.2 (0 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+Grandys/otel-exporter v0.4.0 (0 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+bartv2/kde_connect 0.2.0 (0 downloads): URL requirement 'konnect@https://github.com/metallkopf/konnect/releases/download/0.4.0/konnect-0.4.0-py3-none-any.whl' not checked
+SmolinskiP/ha-bagwatch 0.6.5 (0 downloads): would build from source (no armv7 wheel): curl-cffi==0.13.0
+Rhaiderr/homeassistant-cloudflare-ip-sync v1.1.1 (0 downloads): no custom_components/cloudflare_ip_sync/manifest.json
+custom-components/sensor.airthings_wave v5.0.0 (0 downloads): invalid JSON at https://raw.githubusercontent.com/custom-components/sensor.airthings_wave/v5.0.0/hacs.json: Expecting property name enclosed in double quotes: line 5 column 1 (char 84)
+filipvh/hass-nhc2 1.7.0 (0 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+bramkragten/mind v1.2.1 (0 downloads): invalid requirement 'https://github.com/bramkragten/python-mind/archive/master.zip#python-mind==0.0.5'
+jxlarrea/ha-emfitqs 2.3 (0 downloads): no custom_components/emfitqs/manifest.json
+slesinger/HomeAssistant-BMR HEAD (0 downloads): no custom_components/bmr_hc64/manifest.json
+5high/phicomm-dc1-homeassistant HEAD (0 downloads): no custom_components/phicomm_dc1/manifest.json
+fineemb/Xiaomi-Smart-Multipurpose-Kettle v1.4 (0 downloads): no custom_components/health_pot/manifest.json
+nick2525/broadlink_s1c_s2c HEAD (0 downloads): no custom_components/broadlink_s1c/manifest.json
+fineemb/Smartmi-smart-heater v1.24 (0 downloads): requirements don't resolve: error: Failed to build `construct==2.9.45`
+KoljaWindeler/ics 20250113.01 (0 downloads): no custom_components/ics/manifest.json
+tikismoke/home-assistant-plcbus 0.0.2 (0 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+slesinger/HomeAssistant-PREdistribuce HEAD (0 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+KoljaWindeler/ytube_music_player 20260816.01 (0 downloads): would build from source (no armv7 wheel): nodejs-wheel-binaries==24.19.0
+KevinHaendel/ha-ubee HEAD (0 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+larry-wong/bemfa v1.4.1 (0 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+geoffreylagaisse/Hass-Microsoft-Graph 1.7 (0 downloads): invalid JSON at https://raw.githubusercontent.com/geoffreylagaisse/Hass-Microsoft-Graph/1.7/hacs.json: Expecting property name enclosed in double quotes: line 5 column 1 (char 75)
+leonardlcl/mhtzn v1.4.12 (0 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+ndom91/homeassistant-checkly HEAD (0 downloads): requirements don't resolve: error: No solution found when resolving dependencies
+Jezza34000/homeassistant_weback_component v1.0.11 (0 downloads): invalid JSON at https://raw.githubusercontent.com/Jezza34000/homeassistant_weback_component/v1.0.11/hacs.json: Expecting property name enclosed in double quotes: line 3 column 1 (char 29)
+voldemarpanso/ha_hailolibero v0.0.10 (0 downloads): URL requirement 'hailolibero@git+https://github.com/voldemarpanso/hailolibero.git@0.1.1' not checked
+j9brown/victron-mk3-hass v0.6.0 (0 downloads): URL requirement 'victron_mk3 @ git+https://github.com/j9brown/victron-mk3.git@v0.6.0' not checked
+kclif9/hassactronneo v0.10.13 (0 downloads): no custom_components/actronair_neo/manifest.json
+zulufoxtrot/ha-zyxel v0.2.10 (0 downloads): URL requirement 'nr7101@git+https://github.com/zulufoxtrot/nr7101.git@v2.0.3' not checked
+NeoHuncho/vikunja-voice-assistant v2.0.3 (0 downloads): no custom_components/vikunja/manifest.json

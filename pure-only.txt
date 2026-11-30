@@ -1,0 +1,9 @@
+# Projects whose compiled variant can't be built from their PyPI sdist: a pure-Python wheel meets
+# the ha_compiled target for them. Hand-written, with the reason.
+tomli  # sdist builds with flit_core only; the compiled wheels come from tomli's own mypyc CI setup
+bluetooth-data-tools  # 1.29.18's Cython sources fail to cythonize under the Cython 3.3+ our isolated
+# builds resolve (declaration mismatch fixed upstream in 1.29.24); its pure-Python fallback is
+# deliberate upstream, so accept the pure wheel instead of failing the chunk
+habluetooth  # 6.26.2's Cython sources fail to cythonize under Cython 3.3+ (same
+# 'Signature not compatible with previous declaration' as bluetooth-data-tools); its
+# pure-Python fallback is deliberate upstream, so accept the pure wheel instead of failing the chunk

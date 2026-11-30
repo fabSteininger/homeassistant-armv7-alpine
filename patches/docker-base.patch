@@ -1,0 +1,94 @@
+--- a/python/3.14/Dockerfile
++++ b/python/3.14/Dockerfile
+@@ -85,6 +85,9 @@
+ # Copy with link, so installing deps can run in parallel while downloading sources
+ COPY --link --from=python-source /usr/src/python /usr/src/python
+ 
++# armv7: PGO/LTO switchable (hours under QEMU emulation), default as upstream
++ARG PYTHON_OPTIMIZE=1
++
+ # Build and install patched Python
+ RUN \
+     --mount=type=bind,source=./patches,target=/usr/src/patches \
+@@ -92,13 +95,17 @@
+         patch -d /usr/src/python -p 1 < "${i}"; done \
+     && cd /usr/src/python \
+     && gnuArch="$(dpkg-architecture --query DEB_BUILD_GNU_TYPE)" \
++    && case "${PYTHON_OPTIMIZE}" in \
++        1) optimizations="--enable-optimizations --with-lto" ;; \
++        0) optimizations="" ;; \
++        *) echo "PYTHON_OPTIMIZE must be 0 or 1" >&2; exit 1 ;; \
++    esac \
+     && ./configure \
+         --build="$gnuArch" \
+         --enable-loadable-sqlite-extensions \
+-        --enable-optimizations \
++        ${optimizations} \
+         --enable-option-checking=fatal \
+         --enable-shared \
+-        --with-lto \
+         --with-system-libmpdec \
+         --with-system-expat \
+         --without-ensurepip \
+diff --git a/python/3.13/Dockerfile b/python/3.13/Dockerfile
+index fe7cde2..ec9ee78 100644
+--- a/python/3.13/Dockerfile
++++ b/python/3.13/Dockerfile
+@@ -23,7 +23,7 @@ ADD "https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION
+ # Verify Python sources
+ RUN \
+     --mount=type=cache,target=/var/cache/apk,sharing=locked \
+-    apk add --update-cache --virtual .fetch-deps \
++    apk add --update-cache -u --virtual .fetch-deps \
+         cosign \
+         openssl \
+         tar \
+@@ -53,7 +53,7 @@ SHELL ["/bin/ash", "-o", "pipefail", "-x", "-c"]
+ # Install build dependencies
+ RUN \
+     --mount=type=cache,target=/var/cache/apk,sharing=locked \
+-    apk add --update-cache --virtual .build-deps \
++    apk add --update-cache -u --virtual .build-deps \
+         bluez-dev \
+         build-base \
+         bzip2-dev \
+@@ -120,7 +120,7 @@ RUN \
+         | tr ',' '\n' \
+         | sort -u \
+         | awk 'system("[ -e /usr/local/lib/" $1 " ]") == 0 { next } { print "so:" $1 }' \
+-        | xargs -rt apk add --update-cache --virtual .python-rundeps \
++        | xargs -rt apk add --update-cache -u --virtual .python-rundeps \
+     && find /usr/local -depth \
+         \( \
+             -type d -a \( -name test -o -name tests \) \
+diff --git a/python/3.14/Dockerfile b/python/3.14/Dockerfile
+index be839ba..00712db 100644
+--- a/python/3.14/Dockerfile
++++ b/python/3.14/Dockerfile
+@@ -23,7 +23,7 @@ ADD "https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION
+ # Verify Python sources
+ RUN \
+     --mount=type=cache,target=/var/cache/apk,sharing=locked \
+-    apk add --update-cache --virtual .fetch-deps \
++    apk add --update-cache -u --virtual .fetch-deps \
+         cosign \
+         openssl \
+         tar \
+@@ -53,7 +53,7 @@ SHELL ["/bin/ash", "-o", "pipefail", "-x", "-c"]
+ # Install build dependencies
+ RUN \
+     --mount=type=cache,target=/var/cache/apk,sharing=locked \
+-    apk add --update-cache --virtual .build-deps \
++    apk add --update-cache -u --virtual .build-deps \
+         bluez-dev \
+         build-base \
+         bzip2-dev \
+diff --git a/python/3.14/Dockerfile b/python/3.14/Dockerfile
+index 1d00448..be61029 100644
+--- a/python/3.14/Dockerfile
++++ b/python/3.14/Dockerfile
+@@ -123,3 +123,3 @@ RUN \
+         | awk 'system("[ -e /usr/local/lib/" $1 " ]") == 0 { next } { print "so:" $1 }' \
+-        | xargs -rt apk add --update-cache --virtual .python-rundeps \
++        | xargs -rt apk add --update-cache -u --virtual .python-rundeps \
+     && find /usr/local -depth \

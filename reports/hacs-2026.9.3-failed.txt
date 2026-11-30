@@ -1,0 +1,591 @@
+# HACS top 5699 by downloads and home-assistant/wheels-custom-integrations' list, Home Assistant 2026.9.3 armv7, checked 2026-11-25
+# not installable or not checked: 589
+FL550/dwd_weather 5.3.1 (17707 downloads): needs Home Assistant 2026.11.0
+jmcollin78/versatile_thermostat 10.6.5 (16132 downloads): needs Home Assistant 2026.10.4
+nordicopen/easee_hass v2026.11.0 (9083 downloads): needs Home Assistant 2026.10.0
+cmgrayb/hass-dyson v0.39.0 (7284 downloads): needs Home Assistant 2026.10.0
+TypQxQ/Sigenergy-Local-Modbus v.2.0.3 (6125 downloads): needs Home Assistant 2026.10.0
+RogerSelwyn/MS365-Calendar v1.14.0 (4849 downloads): needs Home Assistant 2026.11.0
+iMicknl/ha-nest-protect v0.5.0 (4658 downloads): needs Home Assistant 2026.10.0
+DigitallyRefined/ha-cloudflare-speed-test 0.0.17 (4634 downloads): URL requirement 'cloudflarepycli@git+https://github.com/DigitallyRefined/cloudflarepycli.git@v2.1.6-rc' not checked
+cedricziel/ha-matter-binding-helper v0.35.12 (3877 downloads): needs Home Assistant 2026.10.1
+jbergler/hass-ttlock v0.18.1 (3348 downloads): needs Home Assistant 2026.10.0
+pail23/stiebel_eltron_isg_component 2026.11 (2994 downloads): needs Home Assistant 2026.11.0
+tronikos/google_assistant_sdk_custom v0.1.6 (2957 downloads): needs Home Assistant 2026.11.0
+dalinicus/homeassistant-acinfinity 3.0.2 (2848 downloads): needs Home Assistant 2026.10.4
+IATkachenko/HA-SleepAsAndroid v3.0.2 (2633 downloads): no custom_components/sleep_as_android/manifest.json
+bieniu/ha-meteo-imgw-pib 1.12.5 (2576 downloads): needs Home Assistant 2026.10.0b0
+thecem/octopus_germany v0.0.204 (2518 downloads): needs Home Assistant 2026.11.0
+JustChr/BavarianData v0.9.33 (2438 downloads): needs Home Assistant 2026.10.0
+tronikos/nest_legacy v0.8.4 (2425 downloads): needs Home Assistant 2026.11.0
+EvotecIT/homeassistant-dreamelawnmower v0.2.196 (2045 downloads): would build from source (no armv7 wheel): quickjs-ng==0.17.0.1
+mkuthan/solis-cloud-control v2.23.0 (1906 downloads): needs Home Assistant 2026.10.4
+nicole-ashley/homeassistant-goldair-climate 0.1.3 (1676 downloads): requirements don't resolve:   × Failed to build `pytuya==7.0.6`
+JackJPowell/hass-unfoldedcircle v2.3.3 (1509 downloads): needs Home Assistant 2026.11.0
+raman325/lock_code_manager 8.1.1 (1297 downloads): needs Home Assistant 2026.10.0
+mosandlt/Bosch-Smart-Home-Camera-Tool-HomeAssistant v18.1.0 (1056 downloads): no custom_components/bosch_shc_camera/manifest.json
+RogerSelwyn/MS365-Teams v1.14.0 (875 downloads): needs Home Assistant 2026.11.0
+joselcaguilar/azure-openai-ha v5.1.0 (736 downloads): needs Home Assistant 2026.11.0
+roquerodrigo/ha-ttlock-ble v3.13.0 (600 downloads): needs Home Assistant 2026.10.0
+bieniu/ha-perplexity 2.1.0 (547 downloads): needs Home Assistant 2026.11.0b0
+custom-components/sensor.stadtreinigung_hamburg v1.1.10 (512 downloads): no custom_components/stadtreinigung_hamburg/manifest.json
+bastgau/ha-custom-universal-media-player v1.10.1 (486 downloads): needs Home Assistant 2026.10.0
+HA-Update-Manager/ha-update-manager v0.17.0 (427 downloads): needs Home Assistant 2026.11.0
+N0ciple/hass-kef-connector 1.0.1 (395 downloads): needs Home Assistant 2026.10.0
+danrspencer/flare v2.1.1 (391 downloads): needs Home Assistant 2026.11.0
+golles/ha-tomtom-travel-time v0.1.7 (386 downloads): needs Home Assistant 2026.10.0
+eigger/hass-sip 3.7.3 (349 downloads): needs Home Assistant 2026.10.0
+jouwdan/ha-pleos v1.0.3 (333 downloads): needs Home Assistant 2026.10.0
+DeKaN/ha-syncleo 0.7.0 (292 downloads): needs Home Assistant 2026.10.0
+golles/ha-kamstrup_403 v3.2.3 (273 downloads): needs Home Assistant 2026.10.0
+dimac-h/Home-Assistant-Notes v1.5.0 (261 downloads): needs Home Assistant 2026.11.0
+natekspencer/ha-vestaboard 1.9.2 (246 downloads): needs Home Assistant 2026.10.0
+astrandb/viva v2026.11.0 (229 downloads): needs Home Assistant 2026.10.0
+UnoSite/IsItPayday v6.0.0 (225 downloads): needs Home Assistant 2026.11.0
+lnagel/hass-eaton-ups-mqtt v0.8.1 (216 downloads): needs Home Assistant 2026.11.0
+hannoeru/hass-nature-remo v0.7.0 (200 downloads): needs Home Assistant 2026.10.1
+White-Goblin/piston v0.9.0 (198 downloads): needs Home Assistant 2026.10.0
+superbox-dev/keba_keenergy v1.12.2 (187 downloads): needs Home Assistant 2026.11.0
+lnagel/hass-ufh-controller v0.8.1 (174 downloads): needs Home Assistant 2026.11.0
+jesmak/fmi v4.2.1 (152 downloads): needs Home Assistant 2026.10.0
+svalsemey/hassio-lifedomus v0.2.1 (149 downloads): needs Home Assistant 2026.11.0
+aistuartai/Dockbar v0.9.0 (127 downloads): needs Home Assistant 2026.10.0
+bvdcode/home-assistant-nissan-connect v0.4.1 (118 downloads): needs Home Assistant 2026.11.0
+jensdufour/owlet v2026.10.2 (102 downloads): needs Home Assistant 2026.9.4
+bastgau/ha-cup-component v1.6.1 (97 downloads): needs Home Assistant 2026.10.0
+moryoav/ha-vacuula-client v0.2.1 (89 downloads): needs Home Assistant 2026.10.2
+superbox-dev/netzooe_eservice v1.3.1 (88 downloads): needs Home Assistant 2026.9.4
+mkshb/hass-maico-kwl v0.5.1 (88 downloads): needs Home Assistant 2026.10.0
+anto294/homeassistant-truenas v2.2.0 (87 downloads): needs Home Assistant 2026.11.0
+golles/ha-aquatlantis-ori v0.1.7 (78 downloads): needs Home Assistant 2026.10.0
+legrego/homeassistant-combustion v0.0.7 (60 downloads): needs Home Assistant 2026.10.4
+astrandb/teracom_hass v2026.10.1 (52 downloads): needs Home Assistant 2026.10.0
+andrew-codechimp/HA-Absolute-Humidity 1.0.1 (48 downloads): needs Home Assistant 2026.11.0
+Limych/ha-apparent-temperature 1.1.1 (48 downloads): no custom_components/temperature_feels_like/manifest.json
+Manschitz/brunner-eas-integration v1.2.1 (47 downloads): needs Home Assistant 2026.11.0
+mrk-its/homeassistant-blitzortung v1.9.0 (45 downloads): needs Home Assistant 2026.11.0
+satscan1/hbc-batterijplan v1.1.0 (42 downloads): needs Home Assistant 2026.10.1
+killer0071234/ha-hiq v0.7.1 (41 downloads): needs Home Assistant 2026.10.0
+youngaileaderslinz/HA-RAGent v0.1.1 (40 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+astrandb/sentio v2026.11.0 (39 downloads): needs Home Assistant 2026.10.0
+Limych/ha-jq300 0.10.6 (38 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+amitfin/pima_force v1.1.0 (35 downloads): needs Home Assistant 2026.10.0
+leikoilja/ha-google-home v1.18.0 (30 downloads): needs Home Assistant 2026.11.0
+crivabene/ha-tplink-powerline v1.0.0 (27 downloads): needs Home Assistant 2026.10.0
+Pirate-Weather/pirate-weather-ha v1.9.5 (25 downloads): needs Home Assistant 2026.10.0
+PC-Supporting-GmbH/HomeAssistant-GHL v1.7.6 (23 downloads): no custom_components/hacs_ghl/manifest.json
+satscan1/hesc-home-ev-solar-control v4.0.0-rc.1 (23 downloads): needs Home Assistant 2026.10.1
+denov/home-assistant-ecotech-mobius v0.4.2 (22 downloads): needs Home Assistant 2026.10.0
+fustom/ariston-remotethermo-home-assistant-v3 v0.20.10 (22 downloads): needs Home Assistant 2026.10.4
+harmonie-durrant/ha-banking v0.4.0 (21 downloads): needs Home Assistant 2026.11.0
+kayl-codes/homeassistant-comexio v0.43.0 (20 downloads): needs Home Assistant 2026.10.0
+bastgau/ha-betaseries v1.6.0 (20 downloads): needs Home Assistant 2026.10.0
+PineappleEmperor/ha-lego v1.0.1 (19 downloads): needs Home Assistant 2026.10.0
+odoricof/Home-Sapiens-Assistant 2.2.1 (18 downloads): needs Home Assistant 2026.11.0
+rhyskoedijk/ha-ecotricity-nz 0.5.0 (18 downloads): needs Home Assistant 2026.10.4
+sir-Unknown/ha_City-Visitor-Parking v0.6.2 (17 downloads): needs Home Assistant 2026.10.4
+schadom/ha-weider v1.6.2 (15 downloads): needs Home Assistant 2026.10.0
+com6056/ha-pawport v0.1.5 (15 downloads): needs Home Assistant 2026.10.0
+nadeo360/friedafetch v2.0.28 (14 downloads): needs Home Assistant 2026.10.0
+TimSoethout/goodwe-sems-home-assistant 11.13.4 (13 downloads): needs Home Assistant 2026.11.0
+hyperb1iss/signalrgb-homeassistant v1.2.0 (13 downloads): needs Home Assistant 2026.10.4
+TTLucian/ha-electrolux v3.8.7 (11 downloads): needs Home Assistant 2026.11.0
+kedube/ha-sailcast 1.02 (9 downloads): needs Home Assistant 2026.11.0
+bigmoby/fglair_for_homeassistant v0.5.0 (9 downloads): needs Home Assistant 2026.10.0
+bastgau/ha-clouding v1.8.1 (8 downloads): needs Home Assistant 2026.10.0
+DenisZirn/eltako-sensors-actuators v0.1.168 (8 downloads): needs Home Assistant 2026.11.0
+CleverPet/fluentpet-homeassistant v0.1.1 (8 downloads): needs Home Assistant 2026.10.0
+SoftwareSchmied/community-stats v0.4.1 (8 downloads): needs Home Assistant 2026.10.0
+cantrowitz/ha-eufy-who-unlocked v0.2.10 (8 downloads): needs Home Assistant 2026.10.0
+solentlabs/internet_health_monitor v0.1.1 (8 downloads): needs Home Assistant 2026.10.0
+sHedC/homeassistant-mastertherm 1.3.5 (8 downloads): needs Home Assistant 2026.10.0
+gjohansson-ST/attribute_as_sensor 2.2.0 (8 downloads): needs Home Assistant 2026.11.0
+RogerSelwyn/MS365-Mail v1.15.3 (8 downloads): needs Home Assistant 2026.11.0
+lnagel/hass-navirec v0.4.1 (7 downloads): needs Home Assistant 2026.11.0
+Xerolux/idm-heatpump-hass v0.28.7 (7 downloads): needs Home Assistant 2026.11.0
+saya6k/ha-korea-public-data v5.2.0 (7 downloads): needs Home Assistant 2026.11.0b0
+martins-netizen/ha-meiertobler-smartguard v0.8.0 (7 downloads): needs Home Assistant 2026.11.0
+mariusz-ostoja-swierczynski/tech-controllers v3.1.0 (7 downloads): needs Home Assistant 2026.11.0
+ufozone/ha-zcs-mower v1.12.1 (7 downloads): needs Home Assistant 2026.10.0
+TheGui01/Frisquet-connect-for-home-assistant v2.6.3 (7 downloads): needs Home Assistant 2026.11.0
+n-IA-hane/esphome-intercom v2026.11.0 (6 downloads): no custom_components/intercom_native/manifest.json
+jesmak/digitransit_live v1.3.4 (6 downloads): needs Home Assistant 2026.10.0
+lordratner/openclaw-assist-bridge 0.0.1 (6 downloads): needs Home Assistant 2026.10.4
+19Andy89/ha_semaphoreui v0.21.1 (6 downloads): needs Home Assistant 2026.10.0
+emarrero-personal/HAMediaConnect v1.0.8 (6 downloads): needs Home Assistant 2026.10.0
+RogerSelwyn/MS365-ToDo v1.15.0 (6 downloads): needs Home Assistant 2026.11.0
+sayurin/hems_echonet_lite v0.9.3 (5 downloads): needs Home Assistant 2026.11.0
+mikopp/homeassistant-innova-hrds v0.9.7 (5 downloads): needs Home Assistant 2026.11.0
+urbozz/paxton10-ha v0.7.18 (5 downloads): needs Home Assistant 2026.10.0
+danwoodsy/autel-maxicharger-ha v0.1.6 (5 downloads): needs Home Assistant 2026.10.0
+hadavies/homeassistant-tel2 v0.1.3 (5 downloads): needs Home Assistant 2026.10.0
+krlmdfk/sbc5-control-center-integration 3.2.4 (5 downloads): needs Home Assistant 2026.10.1
+szczukot/ha-remindo v1.4.0 (5 downloads): needs Home Assistant 2026.11.0
+SpaRtzZii/cospend-ha v1.0.0 (5 downloads): needs Home Assistant 2026.11.0
+thomasgregg/chromium-link 0.2.1 (5 downloads): needs Home Assistant 2026.11.0
+golles/ha-knmi v3.0.11 (5 downloads): needs Home Assistant 2026.10.0
+robbinjanssen/home-assistant-ojmicroline-thermostat 2.5.0 (5 downloads): needs Home Assistant 2026.10.0
+natekspencer/ha-pura 1.15.1 (5 downloads): needs Home Assistant 2026.10.0
+Ludy87/ipv64 2.1.2 (5 downloads): needs Home Assistant 2026.10.2
+nickknissen/hass-monta 2.4.1 (5 downloads): needs Home Assistant 2026.11.0
+goruck/home-generative-agent v3.45.1 (5 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+kegelmeier/ha-opus-greennet v1.1.1 (4 downloads): needs Home Assistant 2026.10.1
+irstmon/homeassistant-duofern v2.4.1 (4 downloads): needs Home Assistant 2026.11.0
+lalmax-pro/lalmax-nvr V1.0.4 (4 downloads): needs Home Assistant 2026.10.2
+saya6k/ha-xbloom v4.0.2 (4 downloads): needs Home Assistant 2026.11.0b0
+saya6k/ha-naver-map v0.5.0 (4 downloads): needs Home Assistant 2026.10.0.dev202609290227
+zperkd/blink-plus v1.1.3 (4 downloads): needs Home Assistant 2026.11.0
+RogerSelwyn/mqtt_discoverystream_ha v3.8.2 (4 downloads): needs Home Assistant 2026.11.0
+Brunas/meteo_lt_by_brunas v0.5.10 (4 downloads): no custom_components/meteo_lt/manifest.json
+barneyonline/ha-enphase-energy v5.4.0 (3 downloads): needs Home Assistant 2026.11.0
+SnipsC0/Home-Inventory v3.1.0 (3 downloads): needs Home Assistant 2026.11.0
+belikh/ha-lg-webos-tv v2.1.1 (3 downloads): URL requirement 'bscpylgtv@https://github.com/belikh/bscpylgtv/archive/refs/tags/v0.5.5.post1.zip' not checked
+barneyonline/ha-groq v2.3.0 (3 downloads): needs Home Assistant 2026.11.0
+roquerodrigo/ha-neakasa-litterbox v1.8.3 (3 downloads): needs Home Assistant 2026.10.0
+memphi2/ha-bticino-c300x v2.9.1 (3 downloads): needs Home Assistant 2026.10.0
+amg0/ha_ipx800v3 v0.7.1 (3 downloads): needs Home Assistant 2026.11.0
+saya6k/ha-chzzk v0.8.3 (3 downloads): needs Home Assistant 2026.10.0b0
+corgan2222/ha-clawdmeter v0.2.2 (3 downloads): needs Home Assistant 2026.11.0
+gszigethy/HA-LuxevaHeater v2.1.0 (3 downloads): needs Home Assistant 2026.11.0
+Danirv/runxin-local v2.10.3 (3 downloads): needs Home Assistant 2026.10.0
+3735943886/rustuya-local v0.2.3 (3 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+dortizesquivel/dreame-vacuum-3d v0.1.16 (3 downloads): needs Home Assistant 2026.10.0
+tibuntu/homeassistant-wolf-smartset v0.8.2 (3 downloads): needs Home Assistant 2026.10.0
+ChaconC/ha-levelgas 1.0.4 (3 downloads): needs Home Assistant 2026.10.0
+ColeMundus/ha-loseit v0.1.1 (3 downloads): needs Home Assistant 2026.10.0
+Aohzan/ipx800 3.19.0 (3 downloads): needs Home Assistant 2026.11.0
+Aohzan/ecodevices 5.7.0 (3 downloads): needs Home Assistant 2026.11.0
+amaximus/fkf-garbage-collection 0.12.2 (3 downloads): no custom_components/fkf_garbage_collection/manifest.json
+ufozone/ha-octopusnet v0.6.3 (3 downloads): needs Home Assistant 2026.10.0
+RogerSelwyn/AICO_HomeLINK v2.2.1 (3 downloads): needs Home Assistant 2026.11.0
+TheNoctambulist/hass-airtouch v2.1.0 (3 downloads): needs Home Assistant 2026.10.0
+oooohhoo/tokit_cooker 1.0.0 (3 downloads): URL requirement 'python-miio @ git+https://github.com/oooohhoo/python-miio.git' not checked
+gjohansson-ST/response_as_sensor 1.1.0 (3 downloads): needs Home Assistant 2026.11.0
+GimpArm/schellenberg_usb v1.6.0 (3 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+natekspencer/ha-bedjet 2.3.0 (3 downloads): needs Home Assistant 2026.11.0
+ha-termoweb/ha-termoweb v2.4.0 (2 downloads): needs Home Assistant 2026.10.0
+snootched/lcards 2026.11.0 (2 downloads): needs Home Assistant 2026.11.0
+Exlany/lipro-hass v1.0.4 (2 downloads): needs Home Assistant 2026.10.4
+hass-cortex/azure-speech-stt 0.4.0 (2 downloads): needs Home Assistant 2026.11.0
+hass-cortex/stt-corrector 0.11.0 (2 downloads): needs Home Assistant 2026.11.0
+andrew-codechimp/HA-BoardOil 1.0.19 (2 downloads): needs Home Assistant 2026.11.0
+hass-cortex/xiaomi-mimo-tts 0.4.0 (2 downloads): needs Home Assistant 2026.11.0
+hass-cortex/cortex-stt 0.6.0 (2 downloads): needs Home Assistant 2026.11.0
+dckiller51/ha-astrion-custom-dashboard 2026.11.1 (2 downloads): no custom_components/astrion/manifest.json
+eman/tariffkit v0.11.4 (2 downloads): needs Home Assistant 2026.11.0
+hass-cortex/llm-tools 0.2.0 (2 downloads): needs Home Assistant 2026.11.0
+parkghost/pvvx-time-sync 0.3.0 (2 downloads): needs Home Assistant 2026.11.0
+zomtec/ha-kathrein-wallbox v1.0.3 (2 downloads): needs Home Assistant 2026.10.0
+ColeMundus/ha-brivo-mobile-pass v0.3.0 (2 downloads): needs Home Assistant 2026.10.0
+K320X/Circadian-Pro v0.21.32 (2 downloads): needs Home Assistant 2026.10.0
+mbsintegrations/HomeAssistant-CalorGas v1.1.0 (2 downloads): needs Home Assistant 2026.10.0
+engelsofta/engelsoft-activity v1.3.1 (2 downloads): needs Home Assistant 2026.11.0
+EndOfTheLine-HA/ha-limited-access-dashboard v0.6.5 (2 downloads): needs Home Assistant 2026.9.4
+Kosztyk/resideo_native v0.3.5 (2 downloads): needs Home Assistant 2026.10.0
+lugio/heatzy-local v1.0.3 (2 downloads): needs Home Assistant 2026.10.1
+balkonaut/balkonaut v1.0.4 (2 downloads): needs Home Assistant 2026.10.0
+crivabene/ha-hon-wine-cellar v0.5.0 (2 downloads): needs Home Assistant 2026.10.0
+eizedev/ha-synology-srm-router v0.5.1 (2 downloads): needs Home Assistant 2026.10.3
+mbsintegrations/HomeAssistant-BarnaRecycling v0.1.1 (2 downloads): needs Home Assistant 2026.10.0
+brylee123/ha-path-rail v1.6.1 (2 downloads): needs Home Assistant 2026.10.4
+NirBY/ha-cloud-quota-guard v0.11.0 (2 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+tarasifua/ezviz_rtsp v2.1.0 (2 downloads): needs Home Assistant 2026.10.0
+yo-han/home-assistant-sonos-scrobbler v0.8.2 (2 downloads): needs Home Assistant 2026.10.4
+Philiphall6/tv-assistant v0.9.0 (2 downloads): needs Home Assistant 2026.10.4
+bawrr/openai-api-credits-ha v0.4.2 (2 downloads): needs Home Assistant 2026.10.4
+ColeMundus/ha-clash-of-clans v0.1.0 (2 downloads): needs Home Assistant 2026.11.0
+ColeMundus/ha-tsa-wait-times v0.2.2 (2 downloads): needs Home Assistant 2026.10.0
+renaudallard/homeassistant_android_meter v0.1.17 (2 downloads): needs Home Assistant 2026.11.0
+kimpenhaus/ha-notification-journal v0.6.0 (2 downloads): needs Home Assistant 2026.11.0
+jjohnreese/ha-fish-live3 v0.5.0 (2 downloads): needs Home Assistant 2026.11.0
+andyblenk/ha-minol-verbrauchsanzeige v0.3.6 (2 downloads): needs Home Assistant 2026.9.4
+roelbroersma/viega-fonterra-smart-control v0.9.4 (2 downloads): needs Home Assistant 2026.11.0
+jwillemsen/daikin_onecta v5.0.4 (2 downloads): needs Home Assistant 2026.11.0
+NLthijs48/home-assistant-crisp 1.6.0 (2 downloads): needs Home Assistant 2026.10.4
+lnagel/hass-komfovent v0.13.3 (2 downloads): needs Home Assistant 2026.11.0
+houthacker/remeha-modbus v2.7.0 (2 downloads): needs Home Assistant 2026.11.0
+eXPerience83/pollenlevels v5.0.1 (2 downloads): needs Home Assistant 2026.11.0
+c1pher-cn/ha-mcp-for-xiaozhi v0.2.4 (2 downloads): needs Home Assistant 2026.11.0
+blaineventurine/simple_inventory v0.7.0 (2 downloads): needs Home Assistant 2026.10.0
+skye-harris/llm_intents 1.13.0 (1 downloads): needs Home Assistant 2026.10.0
+tinkerologie/ha-unraid-management-agent v2026.11.3 (1 downloads): needs Home Assistant 2026.11.0
+eman/ha_nwp500 v0.22.0 (1 downloads): needs Home Assistant 2026.11.0
+alexdelprete/ha-abb-fimer-pvi-vsn-rest v1.5.14 (1 downloads): needs Home Assistant 2026.11.0
+memphi2/ha-dhe-connect v2.0.10 (1 downloads): needs Home Assistant 2026.10.4
+hass-cortex/assist-monitor 0.3.1 (1 downloads): needs Home Assistant 2026.11.0
+fmo01/hass-day_planner 0.4.2 (1 downloads): needs Home Assistant 2026.10.4
+dorsch95/ha-eta-webservices 0.30.2 (1 downloads): no custom_components/eta_webservices/manifest.json
+hass-cortex/cortex-tts 0.9.0 (1 downloads): needs Home Assistant 2026.11.0
+eduardobittencourt/tuya-camera-ha v0.4.0 (1 downloads): no custom_components/tuya_camera_bridge/manifest.json
+bttfw/ha-dispatcharr v0.4.1 (1 downloads): needs Home Assistant 2026.9.4
+Greite/ha-ravelli-smart-wifi v2026.11.2 (1 downloads): needs Home Assistant 2026.11.0
+MojitoDevelop/irrigation-integration v0.3.3 (1 downloads): needs Home Assistant 2026.10.0
+KennyTangHK/hass-ipguard v0.1.4 (1 downloads): needs Home Assistant 2026.10.0
+martijnvanonz/airwallet-ha v0.2.2 (1 downloads): needs Home Assistant 2026.10.0
+dgg006/miantel-home-assistant v0.2.0 (1 downloads): needs Home Assistant 2026.10.0
+Kosztyk/orvibo_cloud v1.4.2 (1 downloads): no custom_components/orvibo_cloud/manifest.json
+nukleuz80/ha_brainstorm v1.28.3 (1 downloads): needs Home Assistant 2026.10.0
+gaspareduard/ha-opcom v1.2.7 (1 downloads): needs Home Assistant 2026.10.0
+anaschillin/home-assistant-salah-timetable v3.6.1 (1 downloads): needs Home Assistant 2026.10.0
+tjorim/ha-mygrid-modbus 0.1.0 (1 downloads): needs Home Assistant 2026.10.2
+tjorim/ha-mygrid-voltbridge 0.1.0 (1 downloads): needs Home Assistant 2026.10.2
+Skylolerr/ha-energy-flow-mapper v0.10.1 (1 downloads): needs Home Assistant 2026.10.0
+Skylolerr/ha-daily-challenge v0.3.0 (1 downloads): needs Home Assistant 2026.10.0
+XKNX/xknx-editor-ha-integration 0.15.5 (1 downloads): needs Home Assistant 2026.10.0
+PoeticArcher/ha-enbrighten-vibe v0.1.1 (1 downloads): needs Home Assistant 2026.10.4
+redhunt07/ha-solar-of-things-cloud v1.1.0 (1 downloads): needs Home Assistant 2026.10.0
+DJS91/HA-EvakoolFridge v1.0.5 (1 downloads): needs Home Assistant 2026.10.0
+sirartii/ha-hoymiles-hit-g3 v0.1.3 (1 downloads): needs Home Assistant 2026.10.0
+ColeMundus/ha-runpee 0.2.0 (1 downloads): needs Home Assistant 2026.10.0
+DEADSEC-SECURITY/national-grid-ny-rates v0.1.3 (1 downloads): needs Home Assistant 2026.10.0
+barneyonline/ha-homepod-sensor-link v1.2.1 (1 downloads): needs Home Assistant 2026.11.0
+qu4nd/ha-todo-sync v0.1.35 (1 downloads): needs Home Assistant 2026.10.0
+psewar/vordr v0.56.0 (1 downloads): needs Home Assistant 2026.10.0
+dmitry-pervushin/alfaschool-calendar v0.1.7 (1 downloads): needs Home Assistant 2026.11.0
+TimMixedIt/dhl-packstation 0.4.0 (1 downloads): needs Home Assistant 2026.10.4
+NursePandaz/ha-doctor v0.2.1 (1 downloads): needs Home Assistant 2026.11.0
+GOG23-Software-Studio/f1-paddock 0.1.11 (1 downloads): needs Home Assistant 2026.11.1
+sabaatworld/ha-bt-remote-voice v0.6.0 (1 downloads): needs Home Assistant 2026.11.1
+HRadhi4/Athom-Hub v0.8.1 (1 downloads): needs Home Assistant 2026.11.0
+bisman-automations/ha-shared-album-mgmt v0.1.3 (1 downloads): needs Home Assistant 2026.10.0
+MattCheetham/HA-Anker-Solix-Extras 1.0.0 (1 downloads): needs Home Assistant 2026.10.4
+roweboat123/svago-home-assistant 1.0.2 (1 downloads): needs Home Assistant 2026.10.0
+MulletBoy/vitalrings v1.0.1 (1 downloads): needs Home Assistant 2026.11.0
+MulletBoy/activerings v1.1.0 (1 downloads): needs Home Assistant 2026.11.0
+tykeal/homeassistant-rental-control v4.0.3 (1 downloads): needs Home Assistant 2026.11.0
+Aohzan/ipx800v5 2.4.2 (1 downloads): needs Home Assistant 2026.11.0
+Aohzan/hass-prixcarburant 3.29.0 (1 downloads): needs Home Assistant 2026.11.0
+Aohzan/hass-polar 2.4.0 (1 downloads): needs Home Assistant 2026.11.0
+kamaradclimber/vigieau 0.13.1 (1 downloads): needs Home Assistant 2026.10.0
+bigmoby/ialarm_controller v2.2.2 (1 downloads): needs Home Assistant 2026.10.0
+RogerSelwyn/MS365-Contacts v1.15.0 (1 downloads): needs Home Assistant 2026.11.0
+svasek/homeassistant-neopool-modbus v6.13.1 (1 downloads): needs Home Assistant 2026.11.0
+droans/mass_queue 0.11.0 (0 downloads): needs Home Assistant 2026.11
+iluvdata/pdf_scrape 2026.11.3 (0 downloads): needs Home Assistant 2026.10.0
+tbclark3/ha-xweatherly v1.1.6 (0 downloads): no custom_components/xweather/manifest.json
+Profil404/HA-Pool-Technologie-via-Modbus v261108 (0 downloads): needs Home Assistant 2026.10.1
+VoidElle/hass-open-tecnosystemi v5.0.0 (0 downloads): needs Home Assistant 2026.11.0
+Austinsuyoyo/panasonic_iot_tw v2026.11.0 (0 downloads): needs Home Assistant 2026.11.0
+baracudaz/fenix_tft 1.9.0 (0 downloads): needs Home Assistant 2026.11.0
+HomeBrainz/ha-inkVision v2.0.0 (0 downloads): no custom_components/homebrainz/manifest.json
+zacs/ha-energycalc v2.1.0 (0 downloads): needs Home Assistant 2026.11.0
+MarstekEnergy/ha_marstek v0.3.0 (0 downloads): needs Home Assistant 2026.10.0
+wimpie70/ramses_extras 0.26.0 (0 downloads): needs Home Assistant 2026.10.0
+Smiley73/ha-scheduler 0.5.3 (0 downloads): no custom_components/scheduler/manifest.json
+stuartp44/haduco v1.11.4 (0 downloads): URL requirement 'ducopy@git+https://github.com/Sikerdebaard/ducopy.git@v17' not checked
+alexhass/syr_connect v2.1.0 (0 downloads): needs Home Assistant 2026.10.0
+Beormund/tascam-bdmp4k 1.0.2 (0 downloads): needs Home Assistant 2026.11.0
+kristofferR/ha-adjustable-bed v5.0.1 (0 downloads): needs Home Assistant 2026.11.0
+MarcusTaz/ha_kia_hyundai_USA v3.3.7 (0 downloads): needs Home Assistant 2026.11.0
+joklee/ha_daikin_altherma4_modbus v0.7.4 (0 downloads): needs Home Assistant 2026.11.0
+speedy3wk/ha-optoma-projector v0.2.1 (0 downloads): needs Home Assistant 2026.10.0
+miguelangel-nubla/homeassistant_canal_isabel_II v2026.11.11 (0 downloads): needs Home Assistant 2026.11.0
+aldweb/ha-tasmota-mielhvac v2.0.4 (0 downloads): needs Home Assistant 2026.11.0
+bdecl/apsystems-storage-modbus v0.4.0 (0 downloads): needs Home Assistant 2026.10.0
+speedy3wk/ha-dashboard-player v0.3.2 (0 downloads): needs Home Assistant 2026.10.0
+vlioscz/JA-RS485 v0.3.3 (0 downloads): needs Home Assistant 2026.11.0
+AndrewSpec/minimax_tts v1.1.0 (0 downloads): needs Home Assistant 2026.10.0
+Sanji78/telegram_voip v2.0.2 (0 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+djchen/ha-unifi-presence v0.13.0 (0 downloads): needs Home Assistant 2026.11.0
+Shulyaka/telegram_bot_conversation v1.3.0 (0 downloads): needs Home Assistant 2026.11.0
+alexlenk/ha-dev-tools v2.36.1 (0 downloads): needs Home Assistant 2026.10.0
+jelmer/homeassistant-switch2 v0.2.1 (0 downloads): needs Home Assistant 2026.10.0
+bartv2/kde_connect 0.2.0 (0 downloads): URL requirement 'konnect@https://github.com/metallkopf/konnect/releases/download/0.4.0/konnect-0.4.0-py3-none-any.whl' not checked
+SmolinskiP/ha-bagwatch 0.6.5 (0 downloads): would build from source (no armv7 wheel): curl-cffi==0.13.0
+tcarney/ha-chore-calendar v1.0.0 (0 downloads): needs Home Assistant 2026.11.0
+hilman2/ha-sunspec2 v2026.11.1 (0 downloads): needs Home Assistant 2026.10.0
+Chrisalvir1/Argus v3.7.10 (0 downloads): needs Home Assistant 2026.11.0
+timosec/BeWave 0.11.0 (0 downloads): needs Home Assistant 2026.10.0
+OUARZA/T2C-Clermont-Ferrand v0.2.16 (0 downloads): needs Home Assistant 2026.10.0
+eman/homeassistant-quilt-hp v6.2.0 (0 downloads): needs Home Assistant 2026.11.0
+imonlinux/configurable-llm 1.3.3 (0 downloads): needs Home Assistant 2026.11.0
+kuvasz-uptime/ku-hass 1.4.0 (0 downloads): needs Home Assistant 2026.10
+MichelFR/ha-ecoflow-iot v0.53.0 (0 downloads): needs Home Assistant 2026.11.0
+Destroyer061090/elettrodomestico-monitor v7.1.3 (0 downloads): needs Home Assistant 2026.11.0
+mojo17/ha-enova-power v0.5.12 (0 downloads): needs Home Assistant 2026.10.0
+LucaFSmart/codex-usage 0.8.0 (0 downloads): needs Home Assistant 2026.11.2
+brevans/ha-eweather v0.2.2 (0 downloads): needs Home Assistant 2026.10.0
+dancmorgan/pfau-occupancy-ha v0.6.0 (0 downloads): needs Home Assistant 2026.10.0
+TrojanHorsePower/ha-healthbox3 0.4.1 (0 downloads): needs Home Assistant 2026.10.0
+samokisha/ha-unit3d-stats v0.2.0 (0 downloads): needs Home Assistant 2026.10.4
+ProspectOre/matic-home-assistant v0.5.5 (0 downloads): needs Home Assistant 2026.10.0
+SmilingSweetSwede/kilowattlas-homeassistant v1.2.0 (0 downloads): needs Home Assistant 2026.11.0
+danielmsorensen/ha-matrix-helper v1.3.3 (0 downloads): needs Home Assistant 2026.11.0
+nilsauf/racemap_ha v0.3.2 (0 downloads): needs Home Assistant 2026.10.0
+f-zappa/ha-dwz v0.2.3 (0 downloads): needs Home Assistant 2026.10.4
+hugo-brito/ha-minvandforsyning v1.0.26325.1 (0 downloads): needs Home Assistant 2026.11.0
+legrego/homeassistant-elasticsearch v2.2.0-BC1 (0 downloads): needs Home Assistant 2026.10.0
+nickclark7/mealie-kitchen-display v0.21.0 (0 downloads): needs Home Assistant 2026.10.0
+michis0806/ha_vicare_rooms v2.2.0 (0 downloads): needs Home Assistant 2026.10.0
+martins-netizen/ha-meteoswiss 8.3.6 (0 downloads): needs Home Assistant 2026.11.0
+semichcsc-byte/broadlink-commands v1.9.1 (0 downloads): needs Home Assistant 2026.10.0
+timlaing/ha_tuya_ble v2.10.0 (0 downloads): needs Home Assistant 2026.10.0
+jeverley/ha-pod-home v0.3.10 (0 downloads): needs Home Assistant 2026.10.0
+alves-dev/ha-reminder v2026.11.0 (0 downloads): needs Home Assistant 2026.11.0
+aleho/ha-ovum-mira v0.1.3 (0 downloads): needs Home Assistant 2026.11.0
+lg-heatpump/lg_heatpump v0.0.6 (0 downloads): needs Home Assistant 2026.10.0
+StrausbergAutomationWorks/LiveTrackAircraft v0.1.6 (0 downloads): needs Home Assistant 2026.11.0
+DanPir/by-alarm-saig-ha-integration v0.9.7 (0 downloads): needs Home Assistant 2026.10.3
+StrausbergAutomationWorks/LiveTrackShips v0.1.3 (0 downloads): needs Home Assistant 2026.11.0
+GamingonTour1/ha-smartmeal-planner v1.0.1 (0 downloads): needs Home Assistant 2026.10.2
+bdecl/apsystems-ecu-sunspec-modbus v0.2.1 (0 downloads): needs Home Assistant 2026.10.0
+spitsw/ha_pga_rangehood v1.4.0 (0 downloads): needs Home Assistant 2026.10.0
+StrausbergAutomationWorks/LiveTrackCommuterRail v0.1.6 (0 downloads): needs Home Assistant 2026.11.0
+bvis/ezviz-cloud-hass v0.14.0 (0 downloads): needs Home Assistant 2026.10.0
+StrausbergAutomationWorks/LiveTrackWeather v0.1.2 (0 downloads): needs Home Assistant 2026.11.0
+alaraun/homeassistant-eufy-home-security v0.4.20 (0 downloads): needs Home Assistant 2026.11.0
+StrausbergAutomationWorks/LiveTrackIntercityRail v0.1.3 (0 downloads): needs Home Assistant 2026.11.0
+Gnol86/Halo v0.5.3 (0 downloads): needs Home Assistant 2026.10.0
+norgan/ghmq v0.1.1 (0 downloads): needs Home Assistant 2026.10.0
+FiraSenax/ha-service-route-sync v0.6.0 (0 downloads): needs Home Assistant 2026.11.0
+christianvaes/homeassistant-apsystems_modbus v0.7.2 (0 downloads): needs Home Assistant 2026.10.0
+Gnol86/Havo v0.3.1 (0 downloads): needs Home Assistant 2026.10.0
+n-schilling/ha-wall-display-plus v0.3.0 (0 downloads): needs Home Assistant 2026.11.0
+hinaloe/ha-mirakurun v0.1.2 (0 downloads): needs Home Assistant 2026.10.0
+Raketenschnecke/rs-db-hygiene-manager v0.6.0 (0 downloads): needs Home Assistant 2026.10.0
+Teslemetry/hass-teslemetry-bluetooth v0.4.0 (0 downloads): needs Home Assistant 2026.10.0
+a-mavrides/eaton-bms-ha v0.3.0 (0 downloads): needs Home Assistant 2026.10.1
+SunnySkye/sungrow-local v1.0.1 (0 downloads): needs Home Assistant 2026.10.1
+gszigethy/HA-Webasto-Cool-Top-Trail v1.1.4 (0 downloads): needs Home Assistant 2026.10.1
+criticallimit/HA-TV-Guide v1.3.4 (0 downloads): needs Home Assistant 2026.10.1
+cunningplay/ha-cfe v0.3.3 (0 downloads): needs Home Assistant 2026.10.0
+Pewidot/homeassistant-ufeeder-cloud v0.1.1 (0 downloads): needs Home Assistant 2026.10.1
+maybeLab/gate-link-hass v0.1.1 (0 downloads): needs Home Assistant 2026.10.0
+dgg006/onstar-chevrolet-uruguay v0.8.3 (0 downloads): needs Home Assistant 2026.10.0
+cunningplay/ha-bajagas v0.1.0 (0 downloads): needs Home Assistant 2026.10.0
+DAB-LABS/BroadSniff v0.3.2 (0 downloads): needs Home Assistant 2026.10.0
+aniceberg/BusMonitor v0.8.1 (0 downloads): needs Home Assistant 2026.10.0
+Greminn/ha-home-desk v1.1.0 (0 downloads): needs Home Assistant 2026.10.0
+6K6666/bose-lifestyle-controller v1.1.0 (0 downloads): needs Home Assistant 2026.10.0
+miraassist/mira v0.40.0 (0 downloads): needs Home Assistant 2026.10.0
+WOOWTECH/Woow_ha_serial v0.5.2 (0 downloads): needs Home Assistant 2026.10.0
+n-schilling/ha-network-plus v0.14.1 (0 downloads): needs Home Assistant 2026.11.0
+selectedwithtrust/home-assistant-integration v1.0.1 (0 downloads): needs Home Assistant 2026.10.0
+a-legrand/ha-manuals v0.1.0 (0 downloads): needs Home Assistant 2026.10.0
+oblongular/blustream_sw42da v0.1.1 (0 downloads): needs Home Assistant 2026.10.0
+HoffmanEngineering/3d-print-log-homeassistant v0.1.1 (0 downloads): needs Home Assistant 2026.10.0
+plplaaa2/ha_assist_tools v0.3.3 (0 downloads): needs Home Assistant 2026.10.1
+horzadome/denkovi_smartden_ip_hass v0.1.3 (0 downloads): needs Home Assistant 2026.10.0
+Bagu/solisart v0.5.0 (0 downloads): needs Home Assistant 2026.10.0
+rgerr/hass-whatsgps v0.3.3 (0 downloads): needs Home Assistant 2026.10.0
+giunatale/google-assistant-cameras-webrtc v1.0.2 (0 downloads): needs Home Assistant 2026.10.0
+tkaspersNL/homeassistant-homewizard-realtime-push v1.2.0 (0 downloads): needs Home Assistant 2026.10.0
+Nickhoog/spaarnelanden-afvalwijzer v0.2.0 (0 downloads): needs Home Assistant 2026.10.0
+DigitalIQ/presence-planner v0.2.2 (0 downloads): needs Home Assistant 2026.10.2
+EndOfTheLine-HA/ha-nohassle-av v0.4.2 (0 downloads): needs Home Assistant 2026.9.4
+EndOfTheLine-HA/ha-pentek-intellidrive v0.1.2 (0 downloads): needs Home Assistant 2026.10.2
+EndOfTheLine-HA/ha-bark-alerts v0.2.7 (0 downloads): needs Home Assistant 2026.10.2
+FilipposPirpilidis/homebudddy-access v1.0.5 (0 downloads): needs Home Assistant 2026.10.2
+otherworld-dev/Shopping-List-HomeAssistant v0.1.0 (0 downloads): needs Home Assistant 2026.10.0
+BjornRonnestad/HA_LightBulbReplacementWiz 0.2.3 (0 downloads): needs Home Assistant 2026.10.0
+cunningplay/ha-ashenmarch v0.7.0 (0 downloads): needs Home Assistant 2026.10.0
+Marlboro62/hass-bm6 v2027.2.1 (0 downloads): needs Home Assistant 2026.10.0
+luuquangvu/karofi 1.7.1 (0 downloads): needs Home Assistant 2026.10.0
+ak111pro/ha-metronome v0.1.1 (0 downloads): needs Home Assistant 2026.10.1
+CoreyHayward/ha-blink-live-events v0.1.4 (0 downloads): needs Home Assistant 2026.10.0
+DigitalIQ/ha-guestbook v0.1.6 (0 downloads): needs Home Assistant 2026.10.0
+n-schilling/ha-ble-floorplan v0.35.3 (0 downloads): needs Home Assistant 2026.11.0
+Schnuecks/ha-nine-lives v1.4.0 (0 downloads): needs Home Assistant 2026.10.0
+Choaterboater/ha-hpe-mist v0.4.2 (0 downloads): needs Home Assistant 2026.10.0
+Choaterboater/ha-hpe-central v0.3.5 (0 downloads): needs Home Assistant 2026.10.0
+RaHehl/local-vision v0.2.0 (0 downloads): needs Home Assistant 2026.10.0
+buZybaZzz/home-assistant-kalfire-gi v0.1.5 (0 downloads): needs Home Assistant 2026.10.2
+thngkaiyuan/ha-assist-improver v0.40.42 (0 downloads): needs Home Assistant 2026.11.0
+Tntdruid/ha-smart-trv v0.13.0 (0 downloads): needs Home Assistant 2026.10.0
+DeviceSide/DeviceSide v0.1.0 (0 downloads): needs Home Assistant 2026.10.0
+jbuquet1979/ha-integration-school-holidays-be-wallonia-brussels v1.1.0 (0 downloads): needs Home Assistant 2026.10.0
+TimoFriedri/ha-cfos-powerbrain-modbus 0.6.0 (0 downloads): needs Home Assistant 2026.11.0
+Zwer2k/sunflow v0.80.8 (0 downloads): needs Home Assistant 2026.10.0
+EndOfTheLine-HA/ha-website-health v0.1.1 (0 downloads): needs Home Assistant 2026.10.2
+rb2602/votronic-ble v0.2.0 (0 downloads): needs Home Assistant 2026.11.0
+JtheGunner/ha-youtrack v1.1.8 (0 downloads): needs Home Assistant 2026.10.0
+burakalakus/ha-geeklink 2.0.0 (0 downloads): needs Home Assistant 2026.10.2
+ScottiBYTE/ha-scottibyte-incus v1.2.1 (0 downloads): needs Home Assistant 2026.10.0
+nickknissen/bilkatogo v0.13.1 (0 downloads): needs Home Assistant 2026.10.0
+roykolk20-design/Home-Assistant-Glasssidebar v1.8.2 (0 downloads): needs Home Assistant 2026.10.0
+Schnuecks/ha-unclouded v1.0.0 (0 downloads): needs Home Assistant 2026.10.0
+Paol0B/ha-sannce v0.2.2 (0 downloads): needs Home Assistant 2026.9.4
+wtadler/ha-baby-tracker v0.3.0 (0 downloads): needs Home Assistant 2026.10.0
+RaHehl/integration-insights v0.2.1 (0 downloads): needs Home Assistant 2026.10.0
+fergie/ha_gude_pdu v0.3.0 (0 downloads): needs Home Assistant 2026.11.0
+ha-workshop/ha-photoframe v1.9.6 (0 downloads): needs Home Assistant 2026.11.0
+greeeny101/heating-panel 0.4.1 (0 downloads): needs Home Assistant 2026.10.0
+SpawnY0815/ha-culfw v0.4.0 (0 downloads): needs Home Assistant 2026.10.0
+sftsk/ha-boneco-smart v0.1.1 (0 downloads): needs Home Assistant 2026.10.0
+Roos-AID/janitza-homeassistant 1.1.4 (0 downloads): needs Home Assistant 2026.10.0
+lunaroja/ha-weather-calendar v1.5.0 (0 downloads): needs Home Assistant 2026.10.0
+Derinbay-Labs/ha-blink-live v0.2.2 (0 downloads): needs Home Assistant 2026.10.0
+mealie-atelier/mealie-atelier-bridge v0.13.0 (0 downloads): needs Home Assistant 2026.10.0
+klimofey/timerify v1.4.0 (0 downloads): needs Home Assistant 2026.10.4
+andrewgbooth/ha-samsung-frame v0.3.6 (0 downloads): needs Home Assistant 2026.10.0
+dpolyakov/homeassistant-ac-broadlink-control v2.0.1 (0 downloads): needs Home Assistant 2026.11.0
+cesbron-dev/ha-parental-control v0.6.3 (0 downloads): needs Home Assistant 2026.10.0
+Yamar50/ha-resolver-tools v0.6.0 (0 downloads): needs Home Assistant 2026.10.0
+cesbron-dev/ha-adguard-clients v0.1.2 (0 downloads): needs Home Assistant 2026.10.0
+mrluco/lotus-spa-homeassistant v0.3.11 (0 downloads): needs Home Assistant 2026.10.0
+ignazhabibi/ha-electricity-lens v0.35.0 (0 downloads): needs Home Assistant 2026.10.0
+chrisns/pulse-eight-matrix v0.4.2 (0 downloads): needs Home Assistant 2026.10.0
+VexMex/paperless-ngx-Insights v1.1.4 (0 downloads): needs Home Assistant 2026.10.4
+oOBenjaminOo/HA-drivvo v3.1.2 (0 downloads): needs Home Assistant 2026.10.0
+NickBootOne/talento-smart-ble v2026.11.10 (0 downloads): needs Home Assistant 2026.10.4
+vanderkley/soma-shades-ha v0.4.0 (0 downloads): needs Home Assistant 2026.10.0
+3735943886/rusthinq-local v0.1.5 (0 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+ljmerza/zwave-multicast-group v0.2.0 (0 downloads): needs Home Assistant 2026.10.0
+jesperhardyson/sopor-home-assistant v0.4.0 (0 downloads): needs Home Assistant 2026.10.0
+kieran-tanner-9/homeassistant-south-west-water v1.1.1 (0 downloads): needs Home Assistant 2026.10.0
+iswitch/ha-avtodor 0.2.0 (0 downloads): needs Home Assistant 2026.10.0
+Coollision/unifi-doorbell-display v1.0.0 (0 downloads): needs Home Assistant 2026.10.0
+RyanMathewson/home-assistant-onkyo-serial v0.1.1 (0 downloads): needs Home Assistant 2026.10.0
+ChrisRomp/github-copilot-home-assistant 0.6.0 (0 downloads): needs Home Assistant 2026.10.0
+JacosVerksted/starlink-train-watch v0.3.0 (0 downloads): needs Home Assistant 2026.10.4
+rhd944dot1/light-planner v0.6.1 (0 downloads): needs Home Assistant 2026.10.0
+nemke/ha-energy-scout v0.1.0 (0 downloads): needs Home Assistant 2026.10.4
+Clahen86/ha-replace-device v1.13.2 (0 downloads): needs Home Assistant 2026.10.0
+alexcoscia/cronotermostato v0.4.0 (0 downloads): needs Home Assistant 2026.10.0
+MaxDeavy/ha-bvg-connections v0.1.6 (0 downloads): needs Home Assistant 2026.10.0
+open-data-for-ha/ha-openstation 0.2.4 (0 downloads): needs Home Assistant 2026.10.4
+marcelhoffs/ha-viessmann-vitoset-aqua v1.0.2 (0 downloads): needs Home Assistant 2026.10.0
+xthree/ha-silverblaze v0.1.1 (0 downloads): needs Home Assistant 2026.10.0
+mastameista/ha-meteoswiss-forecast-warnings v1.1.0 (0 downloads): needs Home Assistant 2026.10.0
+corradoignoti/ha-crosspoint v0.3.1 (0 downloads): needs Home Assistant 2026.10.0
+Clahen86/ha-database-doctor v0.14.2 (0 downloads): needs Home Assistant 2026.10.0
+ignaziogiannossi/home-assistant-myhouse-pro 0.2.3 (0 downloads): needs Home Assistant 2026.11.0
+kewe87/ThermGenie 0.8.2 (0 downloads): needs Home Assistant 2026.11.0
+mryasov-als/ha-vezdehod v0.4.4 (0 downloads): needs Home Assistant 2026.10.4
+Internetrevizor/centrometal-local-mqtt v1.9.0 (0 downloads): needs Home Assistant 2026.10.0
+william-sy/universal_bf700_ble_scale v0.2.0 (0 downloads): needs Home Assistant 2026.10.0
+darkfoxs96/ha-telepool v0.1.3 (0 downloads): needs Home Assistant 2026.11.0
+Phynix88/ps5-hass v0.4.2 (0 downloads): needs Home Assistant 2026.10.0
+ayn/ha-strava-automation v0.7.6 (0 downloads): needs Home Assistant 2026.10.4
+magicdude4eva/ha-eg-austria 0.2.1.2 (0 downloads): needs Home Assistant 2026.11.0
+frawau/flicbutton v0.1.0 (0 downloads): needs Home Assistant 2026.11.0
+jay0x/solar-inverter-cloud-bridge v1.0.0 (0 downloads): needs Home Assistant 2026.10.4
+magnetgrouplabs/QuietThings v2026.11.2 (0 downloads): needs Home Assistant 2026.10.0
+pqrs/ha-mareas-ihm v1.0.1 (0 downloads): needs Home Assistant 2026.11.0
+b2a3e8/ha-esmart 0.2.1 (0 downloads): needs Home Assistant 2026.11.0
+kaddio/kaddio-homeassistant v0.1.4 (0 downloads): needs Home Assistant 2026.11.0
+baracudaz/sse-ezona v0.4.1 (0 downloads): needs Home Assistant 2026.11.0
+jeblove/ha-china-broadnet v0.1.4 (0 downloads): needs Home Assistant 2026.10.0
+EndOfTheLine-HA/ring-camera-messages v0.1.0 (0 downloads): needs Home Assistant 2026.11.0
+danielmoore/homeassistant-vornado-transom-infrared v1.0.0 (0 downloads): needs Home Assistant 2026.11.0
+EndOfTheLine-HA/blink-camera-messages v0.1.0 (0 downloads): needs Home Assistant 2026.11.0
+Kosztyk/govee_native v0.5.2 (0 downloads): needs Home Assistant 2026.11.0
+cnrd/homeassistant-healthlog v1.0.0 (0 downloads): needs Home Assistant 2026.10.4
+nachogarcia/ha-zaragoza-open-data v1.0.0 (0 downloads): needs Home Assistant 2026.11.0
+83noit/ha-grundfos-ble v0.2.1 (0 downloads): needs Home Assistant 2026.11.0
+randyesperben/getraw-home-assistant v0.1.0 (0 downloads): needs Home Assistant 2026.11.0
+sharpsan/planet_fitness_ha v0.2.1 (0 downloads): needs Home Assistant 2026.10.0
+vincent97277/ha-cdwx8-remote v0.4.1 (0 downloads): needs Home Assistant 2026.10.2
+n-schilling/ha-guest-access v0.7.2 (0 downloads): needs Home Assistant 2026.11.0
+jorgediez/ha-nesto v0.3.0 (0 downloads): needs Home Assistant 2026.11.0
+marcelveldt/zha-scenes 0.1.0 (0 downloads): needs Home Assistant 2026.11.0
+mheimlich/backdated_sensor v1.4.1 (0 downloads): needs Home Assistant 2026.10.0
+smarquina/openwa-HA v0.2.0 (0 downloads): needs Home Assistant 2026.10.0
+fitocazo/ha-alfred-camera v0.2.3 (0 downloads): needs Home Assistant 2026.11.0
+giuliodali/ha-db-storage-manager v1.0.8 (0 downloads): needs Home Assistant 2026.11.0
+Emilhaurum/baby-tracker v1.6.1 (0 downloads): needs Home Assistant 2026.11.0
+pietrouk/ha-glow-statistics v0.1.2 (0 downloads): needs Home Assistant 2026.10.0
+ChaoticOrb/ha-c2-stats v0.5.2 (0 downloads): needs Home Assistant 2026.10.0
+petrouv/ha-speakeasy v0.2.0 (0 downloads): needs Home Assistant 2026.10.0
+Marlboro62/lhotellier-eau v1.1.0 (0 downloads): needs Home Assistant 2026.10.0
+jestempablo/home-assistant-viessmann-optolink v0.2.2 (0 downloads): needs Home Assistant 2026.10.0
+dmitry-pervushin/fil-pilote-thermostat v1.1.2 (0 downloads): needs Home Assistant 2026.11.0
+b80k/steadyroom v0.1.6 (0 downloads): needs Home Assistant 2026.10.0
+bglowacki/tauron-outages v1.4.0 (0 downloads): needs Home Assistant 2026.11.0
+raine-works/ha-grok v1.0.0 (0 downloads): needs Home Assistant 2026.10.0
+pedropombeiro/ha-gigaset-ip v0.2.2 (0 downloads): needs Home Assistant 2026.11.0
+kienxux/ha-open3e-gateway v0.12.0 (0 downloads): needs Home Assistant 2026.11.0
+martinabbservcom/ha-brew-tracker v0.1.1 (0 downloads): needs Home Assistant 2026.11.0
+83noit/ha-mira-ble v0.1.3 (0 downloads): needs Home Assistant 2026.11.0
+alphasixtyfive/flick-tv-home-assistant v0.1.17 (0 downloads): needs Home Assistant 2026.11.0
+HamzaKarfa/Resource-Queue-Manager v1.1.0 (0 downloads): needs Home Assistant 2026.11.0
+petrouv/ha-frame-pulse v0.3.0 (0 downloads): needs Home Assistant 2026.10.0
+TazzerMAN/ha-blade v1.1.0 (0 downloads): needs Home Assistant 2026.11.0
+redchupa/kr_survival_kit v0.13.3 (0 downloads): needs Home Assistant 2026.11.0
+martinrevert/InvertirOnline v1.1.3 (0 downloads): needs Home Assistant 2026.11.0
+plhery/peek-ha v0.2.1 (0 downloads): needs Home Assistant 2026.10.0
+vordenken/ha-valetudo-camera v1.0.1 (0 downloads): needs Home Assistant 2026.10.0
+dtechterminal/ha-prana-air-local v1.0.0 (0 downloads): needs Home Assistant 2026.10.0
+fabioscarparo/ha-nnounce v0.4.3 (0 downloads): needs Home Assistant 2026.11.0
+upgreydd/homeassistant-mikrotik-push v0.2.1 (0 downloads): needs Home Assistant 2026.10.0
+davidfi01/ha-esi-r2d7 v0.4.0 (0 downloads): needs Home Assistant 2026.11.0
+willschlitzer/ha-jelu v0.1.1 (0 downloads): needs Home Assistant 2026.10.0
+dswihart/ha-soilx v0.1.0 (0 downloads): needs Home Assistant 2026.10.0
+Radix-Shared-Lists/radix-home-assistant v0.3.0 (0 downloads): needs Home Assistant 2026.10.0
+sunnyhd/ha-vorratskeller v0.6.0 (0 downloads): needs Home Assistant 2026.10.0
+No1089/particle-ha v0.6.0 (0 downloads): needs Home Assistant 2026.11.0
+rorygallagher2024/ha-powerni-ble v0.5.3 (0 downloads): needs Home Assistant 2026.10.0
+aled2305/ha-journiv v0.2.0 (0 downloads): needs Home Assistant 2026.11.0
+markwallsgrove/ha-maveo v1.1.1 (0 downloads): needs Home Assistant 2026.10.0
+n-schilling/ha-storybox-plus v1.0.1 (0 downloads): needs Home Assistant 2026.11.0
+timmo001/ha-integration-opencode 0.2.3 (0 downloads): needs Home Assistant 2026.10.0
+MixasikM/ha-aruba-instant v0.2.0 (0 downloads): needs Home Assistant 2026.11.0
+fuerst-one/homebears-ha v0.1.3 (0 downloads): needs Home Assistant 2026.10.0
+custom-components/sensor.airthings_wave v5.0.0 (0 downloads): invalid JSON at https://raw.githubusercontent.com/custom-components/sensor.airthings_wave/v5.0.0/hacs.json: Expecting property name enclosed in double quotes: line 5 column 1 (char 84)
+filipvh/hass-nhc2 1.7.0 (0 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+bramkragten/mind v1.2.1 (0 downloads): invalid requirement 'https://github.com/bramkragten/python-mind/archive/master.zip#python-mind==0.0.5'
+thomasloven/hass-browser_mod v3.4.2 (0 downloads): needs Home Assistant 2026.10.0.dev0
+jxlarrea/ha-emfitqs 2.3 (0 downloads): no custom_components/emfitqs/manifest.json
+slesinger/HomeAssistant-BMR HEAD (0 downloads): no custom_components/bmr_hc64/manifest.json
+5high/phicomm-dc1-homeassistant HEAD (0 downloads): no custom_components/phicomm_dc1/manifest.json
+ramses-rf/ramses_cc 0.61.4 (0 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+fineemb/Xiaomi-Smart-Multipurpose-Kettle v1.4 (0 downloads): no custom_components/health_pot/manifest.json
+nick2525/broadlink_s1c_s2c HEAD (0 downloads): no custom_components/broadlink_s1c/manifest.json
+fineemb/Smartmi-smart-heater v1.24 (0 downloads): requirements don't resolve:   × Failed to build `construct==2.9.45`
+robbinjanssen/home-assistant-omnik-inverter 4.0.2 (0 downloads): needs Home Assistant 2026.10.0
+KoljaWindeler/ics 20250113.01 (0 downloads): no custom_components/ics/manifest.json
+Pyhass/Hive-Custom-Component 2026.11.1 (0 downloads): needs Home Assistant 2026.11.0
+slesinger/HomeAssistant-PREdistribuce HEAD (0 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+kukulich/home-assistant-jablotron100 3.36.0 (0 downloads): needs Home Assistant 2026.10.0
+KoljaWindeler/ytube_music_player 20260816.01 (0 downloads): would build from source (no armv7 wheel): nodejs-wheel-binaries==24.19.0
+KevinHaendel/ha-ubee HEAD (0 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+Petro31/ha-integration-multizone-controller 1.4 (0 downloads): needs Home Assistant 2026.10.0b0
+CharlesGillanders/homeassistant-alphaESS v0.9.0 (0 downloads): needs Home Assistant 2026.11.0
+SukramJ/homematicip_local 2.12.3 (0 downloads): needs Home Assistant 2026.11.0
+vincentwolsink/home_assistant_micronova_agua_iot 2.4.1 (0 downloads): needs Home Assistant 2026.11.0
+KartoffelToby/better_thermostat 2.0.0 (0 downloads): needs Home Assistant 2026.11.0
+9a4gl/hass-centrometal-boiler 0.0.58 (0 downloads): needs Home Assistant 2026.11.0
+nbogojevic/homeassistant-midea-air-appliances-lan v0.9.8 (0 downloads): needs Home Assistant 2026.11.0
+larry-wong/bemfa v1.4.1 (0 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+dahlb/ha_hatch v1.34.0 (0 downloads): needs Home Assistant 2026.11.0b0
+CoMPaTech/stromer v0.5.0 (0 downloads): needs Home Assistant 2026.10.0
+geoffreylagaisse/Hass-Microsoft-Graph 1.7 (0 downloads): invalid JSON at https://raw.githubusercontent.com/geoffreylagaisse/Hass-Microsoft-Graph/1.7/hacs.json: Expecting property name enclosed in double quotes: line 5 column 1 (char 75)
+dahlb/ha_blueair v1.66.1 (0 downloads): needs Home Assistant 2026.11.0b0
+jbouwh/ha-elro-connects v0.3.1 (0 downloads): needs Home Assistant 2026.10.0
+mill1000/midea-ac-py 2026.11.1 (0 downloads): needs Home Assistant 2026.11.0
+leonardlcl/mhtzn v1.4.12 (0 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+ndom91/homeassistant-checkly HEAD (0 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+rrooggiieerr/homeassistant-xyscreens 1.1.1 (0 downloads): needs Home Assistant 2026.10.0
+kamaradclimber/rte-ecowatt 0.10.4 (0 downloads): needs Home Assistant 2026.10.0
+Jezza34000/homeassistant_weback_component v1.0.11 (0 downloads): invalid JSON at https://raw.githubusercontent.com/Jezza34000/homeassistant_weback_component/v1.0.11/hacs.json: Expecting property name enclosed in double quotes: line 3 column 1 (char 29)
+kamaradclimber/heishamon-homeassistant 2.15.0 (0 downloads): needs Home Assistant 2026.10.0
+SpanPanel/span v2.3.4 (0 downloads): needs Home Assistant 2026.11.0
+dahlb/ha_carrier v3.2.0 (0 downloads): needs Home Assistant 2026.11.0b0
+Robbe-B/maestro_mcz 1.7.0 (0 downloads): needs Home Assistant 2026.11.0
+jvitkauskas/homeassistant_blauberg_s21 v0.6.2 (0 downloads): needs Home Assistant 2026.9.4
+rrooggiieerr/homeassistant-okokscale 0.0.7 (0 downloads): needs Home Assistant 2026.10.0
+timlaing/modbus_local_gateway v2026.11.0 (0 downloads): requirements don't resolve:   × No solution found when resolving dependencies:
+nelbs/solaredge-forecast 2.0.0 (0 downloads): needs Home Assistant 2026.11.0
+jekalmin/extended_openai_conversation 2.0.3 (0 downloads): needs Home Assistant 2026.10.0b0
+azerty9971/xtend_tuya v4.5.4 (0 downloads): needs Home Assistant 2026.10.0
+kamaradclimber/geovelo-homeassistant 0.9.6 (0 downloads): needs Home Assistant 2026.10.0
+verdel/hass-petoneer-smartdot v0.2.0 (0 downloads): needs Home Assistant 2026.10.0
+voldemarpanso/ha_hailolibero v0.0.10 (0 downloads): URL requirement 'hailolibero@git+https://github.com/voldemarpanso/hailolibero.git@0.1.1' not checked
+sftgunner/heatmiseredge-integration v1.5.3 (0 downloads): needs Home Assistant 2026.11
+kamaradclimber/datadog-integration-ha 1.3.9 (0 downloads): needs Home Assistant 2026.10.0
+j9brown/victron-mk3-hass v0.6.0 (0 downloads): URL requirement 'victron_mk3 @ git+https://github.com/j9brown/victron-mk3.git@v0.6.0' not checked
+jampez77/RoyalMail 2026.10.0 (0 downloads): needs Home Assistant 2026.10.0
+despokd/homeassistant-zenkit v2.1.0 (0 downloads): needs Home Assistant 2026.11.0
+g4bri3lDev/munich_public_transport 2.0.0 (0 downloads): needs Home Assistant 2026.10.0
+kclif9/hassactronneo v0.10.13 (0 downloads): no custom_components/actronair_neo/manifest.json
+bjorncs/ha-brewcreator v1.1.0 (0 downloads): needs Home Assistant 2026.11.0
+candrea77/ha-besmart v0.10.1 (0 downloads): needs Home Assistant 2026.11.0
+alpenfun/fems-diagnostics 1.1.0 (0 downloads): needs Home Assistant 2026.10.0
+felixblang/ha-cisco-meraki v0.11.1 (0 downloads): needs Home Assistant 2026.10.0
+0jety0/emaux_spv150 v2.3.3 (0 downloads): needs Home Assistant 2026.10.0
+DMedina559/bsm-home-assistant-integration 0.19.0 (0 downloads): needs Home Assistant 2026.10.0
+zulufoxtrot/ha-zyxel v0.2.10 (0 downloads): URL requirement 'nr7101@git+https://github.com/zulufoxtrot/nr7101.git@v2.0.3' not checked
+Lint-Free-Technology/uix v9.1.0 (0 downloads): needs Home Assistant 2026.11.0.dev0
+alexlenk/ha-everhome v0.7.0 (0 downloads): needs Home Assistant 2026.10.0
+Krafman/ha-homismart v1.2.2 (0 downloads): needs Home Assistant 2026.11.0
+NeoHuncho/vikunja-voice-assistant v2.0.3 (0 downloads): no custom_components/vikunja/manifest.json

@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=80.9"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mini-racer"
+version = "0.14.1"
+description = "mini-racer shim backed by quickjs-ng for armv7 (no V8)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["quickjs-ng==0.17.0.2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

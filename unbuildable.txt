@@ -1,0 +1,56 @@
+# Constraints for armv7 musl wheels (Python 3.14).
+# HACS resolution runs in the official arm64 image. These constraints limit its
+# choices to versions we supply or can build for armv7. ha_compiled also uses this
+# file. Core resolution and explicit wheel/shim recipes do not apply this file.
+# These constraints are not copied into the live image: they do not prevent a
+# source-build attempt when Home Assistant installs an integration on a device.
+# Add or widen restrictions only after checking the upstream source and failure.
+# A minimum version excludes a known broken range; it does not mean every newer
+# release has passed an armv7 build. An exact pin limits selection to one version.
+
+# Our dedicated wheels_curl_cffi stage builds the real upstream package at the
+# official HA freeze pin. Both checked freezes (2026.10.1 and 2026.11.1) use 0.16.3,
+# and that armv7 wheel passed import, HTTPS, and Chrome impersonation checks.
+# Pin HACS resolution to that version instead of selecting an unbuilt release.
+# If a future HA freeze changes it, build and verify that version, then update
+# this constraint. An integration with an incompatible pin will fail resolution.
+curl-cffi==0.16.3
+
+# Upstream mini-racer requires V8. We instead supply a local mini-racer 0.14.1
+# shim backed by quickjs-ng==0.17.0.2. Allow that version rather than banning the
+# entire distribution with <0; other mini-racer versions are not supplied here.
+# This constraint only selects a version: the shim wheel must also be available
+# to the resolver. stage_shims currently builds it later, in hacs_wheels, so a
+# fresh build still needs the shim made available before HACS resolution to use
+# our replacement rather than upstream metadata. This file does not change that
+# stage order or guarantee that the shim is selected over an upstream artifact.
+mini-racer==0.14.1
+
+# nodejs-wheel-binaries bundles Node 24.19.0 with V8. Its int64-lowering code
+# fails under GCC 15.2 on 32-bit ARM (invalid Tuple construction), so no armv7
+# musl build exists here. Only KoljaWindeler/ytube_music_player pulls it in via
+# pytubefix. Ban the distribution until a compatible Node release or a verified
+# patch is available. Upstream: https://github.com/nodejs/node/issues/58458
+nodejs-wheel-binaries<0
+
+# pymqttd 0.1.0 is a maturin-built MQTT broker whose Rust dependency quanta 0.12.6
+# constructs libc::timespec with struct literal syntax, rejected since libc made
+# __pad0 private (current libc 0.2.191, cargo exit 101). Only 3735943886/rustuya-local
+# pulls it in. Upstream pymqttd has no newer release, and bumping quanta to 0.13
+# would cascade through pinned rumqttd =0.20.0 and metrics 0.22.x. The minimal fix
+# is a one-line vendored patch (Default::default()); until then ban the distribution.
+pymqttd<0
+
+# Published source archives through 1.2.1 configure a Python source package that
+# is missing. Current maturin rejects that layout. Starting with 1.3.0, the
+# unnecessary python-source setting is removed. Our armv7 build of 1.8.0 passed.
+# Upstream history: https://github.com/huggingface/xet-core/issues/255
+hf-xet>=1.3.0
+
+# Published source archives from 0.12.1.1 through 0.17.0.1 reference
+# quickjs-c-atomics.h but omit it. Release 0.17.0.2 includes all upstream headers
+# and passed our armv7 build; 0.18.0.1 also contains the missing header.
+# An integration pinned to an older affected release must update its requirement
+# or use a separately patched build; allowing that release would retry the error.
+# Upstream report: https://github.com/genotrance/quickjs-ng/issues/11
+quickjs-ng>=0.17.0.2

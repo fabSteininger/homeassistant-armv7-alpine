@@ -1,0 +1,23 @@
+[project]
+name = "my-ha-armv7"
+version = "0"
+description = "Home Assistant for armv7 (alpine/musl): build scripts"
+requires-python = ">=3.12"
+dependencies = ["beartype", "boto3", "httpx", "packaging", "pyyaml"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.black]
+line-length = 200
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 200
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "BLE", "I", "UP"]
+ignore = ["E501"]

@@ -1,0 +1,61 @@
+diff --git a/Dockerfile b/Dockerfile
+index f136670..cbdc0de 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -118,6 +118,7 @@ RUN git clone https://github.com/telldus/telldus \
+ 
+ 
+ FROM ${BUILD_FROM}
++ARG PIP_FIND_LINKS
+ 
+ ARG BUILD_ARCH
+ ARG BUILD_FROM
+diff --git a/Dockerfile b/Dockerfile
+index abbf3b6..8891365 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -9,7 +9,7 @@ SHELL ["/bin/ash", "-o", "pipefail", "-c"]
+ # hadolint ignore=DL3019
+ RUN \
+     --mount=type=cache,target=/etc/apk/cache,sharing=locked,id=apk-cache-${BUILD_FROM} \
+-    apk add \
++    apk add -u \
+         build-base \
+         imlib2-dev
+ RUN mkdir /opt/ssocr /tmp/ssocr \
+@@ -30,7 +30,7 @@ WORKDIR /tmp/
+ # hadolint ignore=DL3019
+ RUN \
+     --mount=type=cache,target=/etc/apk/cache,sharing=locked,id=apk-cache-${BUILD_FROM} \
+-    apk add  \
++    apk add -u \
+         build-base \
+         cmake \
+         eudev-dev \
+@@ -61,7 +61,7 @@ WORKDIR /tmp/
+ # hadolint ignore=DL3019
+ RUN \
+     --mount=type=cache,target=/etc/apk/cache,sharing=locked,id=apk-cache-${BUILD_FROM} \
+-    apk add \
++    apk add -u \
+        autoconf \
+        automake \
+        build-base \
+@@ -93,7 +93,7 @@ COPY patches/telldus-bump-cmake-minimum-required-version-to-3100.patch /tmp/
+ # hadolint ignore=DL3019
+ RUN \
+     --mount=type=cache,target=/etc/apk/cache,sharing=locked,id=apk-cache-${BUILD_FROM} \
+-    apk add \
++    apk add -u \
+         argp-standalone \
+         build-base \
+         cmake \
+@@ -127,7 +127,7 @@ ARG BUILD_FROM
+ # hadolint ignore=DL3019
+ RUN \
+     --mount=type=cache,target=/etc/apk/cache,sharing=locked,id=apk-cache-${BUILD_FROM} \
+-    apk add \
++    apk add -u \
+         bluez \
+         bluez-deprecated \
+         bluez-libs \
