@@ -1,8 +1,8 @@
 # Home Assistant for armv7 (Alpine/musl)
 
-Unofficial community build: Home Assistant Core images and a matching
+Unofficial build: Home Assistant Core images and a matching
 Python wheel index for 32-bit ARM (`linux/arm/v7`: Raspberry Pi 2/3,
-Zero 2 W and the like), built from the official Dockerfiles with the
+Zero 2 W, Cubietruck/Cubieboard3 and the like), built from the official Dockerfiles with the
 official wheels builder under QEMU. It is not affiliated with or supported
 by Home Assistant or the Open Home Foundation.
 
@@ -16,14 +16,14 @@ index below.
 Latest:
 
 ```
-ghcr.io/valievkarim/homeassistant-armv7-alpine/armv7-homeassistant:2026.11.2
+ghcr.io/valievkarim/homeassistant-armv7-alpine/armv7-homeassistant:2026.11.3
 ```
 
 Other tags: `2026.7.0`, `2026.7.1`, `2026.7.2`, `2026.7.3`, `2026.7.4`,
 `2026.8.0`, `2026.8.1`, `2026.8.2`, `2026.8.3`,
 `2026.9.0`, `2026.9.1`, `2026.9.2`, `2026.9.3`, `2026.9.4`,
 `2026.10.0`, `2026.10.1`, `2026.10.2`, `2026.10.3`, `2026.10.4`,
-`2026.11.0`, `2026.11.1`
+`2026.11.0`, `2026.11.1`, `2026.11.2`
 
 ## Running it
 
