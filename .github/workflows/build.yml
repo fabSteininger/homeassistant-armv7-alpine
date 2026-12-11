@@ -186,6 +186,24 @@ jobs:
             docker push "${REGISTRY}/armv7-homeassistant:latest"
           fi
 
+      # Save progress even when the build failed/timed out, so a rerun resumes from the
+      # wheels built so far instead of re-seeding/compiling them (the cache post-step
+      # alone is skipped on failure). Duplicate-key on success is a harmless warning.
+      - name: Save cache even on failure
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            wheels
+            cache/sdists
+            cache/pip
+            cache/uv-armv7
+            cache/uv-hacs-armv7-native
+            tmp/*/wheels-plan
+            tmp/*/plan
+          key: ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-${{ hashFiles('freeze/official-*.txt') }}
+
       - name: Summary
         if: always()
         shell: bash

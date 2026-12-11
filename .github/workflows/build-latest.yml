@@ -5,6 +5,13 @@ name: Build latest official Home Assistant
 # Deterministic: the version is resolved once here and passed explicitly; build.yml
 # then derives every pin/tag from that release. Manual runs of this workflow do the
 # same check on demand. Safe to leave scheduled: an already-built release is a no-op.
+#
+# Upstream-readiness gate: the delta build is only fast once upstream has published
+# their armv7 base image for this release's chain (their armv7 release for a new
+# monthly usually lands a few days after HA's). Dispatching before that degenerates
+# into building the base chain + most wheels under emulation (hours, may hit the
+# job timeout). So the watcher waits - rechecking daily - until upstream's
+# armv7-base-python tag for the exact chain exists.
 
 on:
   schedule:
@@ -34,9 +41,21 @@ jobs:
           if docker manifest inspect "$REG/armv7-homeassistant:$VER" >/dev/null 2>&1; then
             echo "already built, nothing to do"
             echo "## HA $VER already built" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "not built yet - dispatching build.yml"
-            gh workflow run build.yml --repo "${{ github.repository }}" --ref main \
-              -f ha_version="$VER" -f push=true
-            echo "## dispatched delta build for HA $VER" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          echo "not built yet - checking upstream readiness for this release's chain"
+          DOCKER_VER=$(curl -fsSL "https://raw.githubusercontent.com/home-assistant/core/$VER/.github/workflows/builder.yml" 2>/dev/null | sed -n 's/.*BASE_IMAGE_VERSION: *"\?\([^"]*\)"\?.*/\1/p' | head -1 || true)
+          BUILD_FROM=""
+          if [ -n "$DOCKER_VER" ]; then
+            BUILD_FROM=$(curl -fsSL "https://raw.githubusercontent.com/home-assistant/docker/$DOCKER_VER/Dockerfile" 2>/dev/null | sed -n 's/^ARG BUILD_FROM=.*base-python:\([^ ]*\).*/\1/p' | head -1 || true)
+          fi
+          echo "chain for $VER: docker=$DOCKER_VER base-python=$BUILD_FROM"
+          if [ -z "$BUILD_FROM" ] || ! docker manifest inspect "ghcr.io/valievkarim/homeassistant-armv7-alpine/armv7-base-python:$BUILD_FROM" >/dev/null 2>&1; then
+            echo "upstream armv7 base image for this chain not published yet - waiting, will recheck tomorrow"
+            echo "## HA $VER: waiting for upstream armv7 base image (base-python:$BUILD_FROM)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "upstream ready - dispatching build.yml"
+          gh workflow run build.yml --repo "${{ github.repository }}" --ref main \
+            -f ha_version="$VER" -f push=true
+          echo "## dispatched delta build for HA $VER" >> "$GITHUB_STEP_SUMMARY"
