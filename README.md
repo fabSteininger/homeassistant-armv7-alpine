@@ -96,7 +96,7 @@ uv run python tools/seed_index.py \
 
 uv run python build.py --python-optimize wheels_builder wheels_builder_deps wheels_builder_apk
 uv run python build.py --python-optimize \
-  curl_cffi uv_resolve plan core_download wheels_chunks \
+  wheels_curl_cffi uv_resolve plan core_download wheels_chunks \
   wheels_integrations wheels_core core verify
 uv run python build.py --python-optimize push   # gh auth login -h github.com -s write:packages
 ```

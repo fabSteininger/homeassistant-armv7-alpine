@@ -150,7 +150,7 @@ jobs:
         if: inputs.mode == 'delta'
         run: |
           uv run python build.py --python-optimize \
-            curl_cffi uv_resolve plan core_download wheels_chunks \
+            wheels_curl_cffi uv_resolve plan core_download wheels_chunks \
             wheels_integrations wheels_core core verify
 
       - name: Delta - boot test

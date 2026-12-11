@@ -29,6 +29,22 @@ jobs:
           [yaml.safe_load(open(f)) for f in sorted(glob.glob('.github/workflows/*.yml'))];
           print('yaml ok')"
 
+      - name: build.yml stage names exist in build.py
+        run: |
+          uv run python - <<'PY'
+          import pathlib
+          import build
+          text = pathlib.Path(".github/workflows/build.yml").read_text().replace("\\\n", " ")
+          used = []
+          for line in text.splitlines():
+            if "build.py --python-optimize" in line:
+              used += line.split("--python-optimize", 1)[1].split()
+          assert used, "no build.py invocations found in build.yml"
+          unknown = [s for s in used if s not in build.STAGE_FUNCTIONS]
+          assert not unknown, f"unknown stages in build.yml: {unknown} (used: {used})"
+          print(f"stage names ok: {used}")
+          PY
+
       - name: seed_index.py runs
         run: uv run python tools/seed_index.py --help >/dev/null && echo ok
 
