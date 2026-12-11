@@ -129,7 +129,11 @@ def merge_staged_wheel(staged: Path) -> Path:
 
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_HA_VERSION = "2026.10.1"
+DEFAULT_HA_VERSION = "2026.12.2"
+
+# Registry upstream's release images are published to (stage_pull_base: the base-python and
+# homeassistant-base images a delta build reuses instead of rebuilding them under QEMU).
+UPSTREAM_REGISTRY = "ghcr.io/valievkarim/homeassistant-armv7-alpine"
 
 ARCH = "armv7"
 PLATFORM = "linux/arm/v7"
@@ -1360,21 +1364,44 @@ def stage_hacs(v: Versions) -> None:
 
 
 @beartype
+def registry() -> str:
+    """Destination registry for push/pull: $REGISTRY, else ghcr.io/<owner>/homeassistant-armv7-alpine
+    (owner from GITHUB_ACTOR in CI, else the gh user)."""
+    if reg := os.environ.get("REGISTRY"):
+        return reg
+    user = os.environ.get("GITHUB_ACTOR") or output(["gh", "api", "user", "--jq", ".login"]).strip()
+    return f"ghcr.io/{user}/homeassistant-armv7-alpine"
+
+
+@beartype
 def stage_push(v: Versions) -> None:
-    """Not in STAGES (token needs: gh auth refresh -h github.com -s write:packages).
-    New ghcr packages are private by default."""
-    registry = os.environ.get("REGISTRY", "ghcr.io/valievkarim/homeassistant-armv7-alpine")
-    user = output(["gh", "api", "user", "--jq", ".login"]).strip()
-    token = output(["gh", "auth", "token"], log_output=False).strip()
+    """Not in STAGES (token needs: gh auth refresh -h github.com -s write:packages, or
+    GITHUB_TOKEN/GITHUB_ACTOR in GitHub Actions). New ghcr packages are private by default:
+    make them public once in the package settings. Images missing locally are skipped, so a
+    delta build (pull_base, no base/wheels-builder rebuild) pushes only what it produced;
+    the core image must be present."""
+    reg = registry()
+    if token := os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"):
+        user = os.environ.get("GITHUB_ACTOR", "github-actions[bot]")
+    else:
+        user = output(["gh", "api", "user", "--jq", ".login"]).strip()
+        token = output(["gh", "auth", "token"], log_output=False).strip()
     run(["docker", "login", "ghcr.io", "-u", user, "--password-stdin"], stdin=token)
+    pushed: list[str] = []
     for img in v.images:
-        remote = f"{registry}/{img.removeprefix(f'local/{OPT.name}/')}"
+        if not succeeds(["docker", "image", "inspect", img]):
+            logger.warning("image not present locally, skipping push: %s", img)
+            continue
+        remote = f"{reg}/{img.removeprefix(f'local/{OPT.name}/')}"
         run(["docker", "tag", img, remote])
         try:
             run(["docker", "push", remote])
         except subprocess.CalledProcessError:
             logger.warning("retrying: ghcr intermittently answers \"denied\" for a new package")
             run(["docker", "push", remote])
+        pushed.append(img)
+    assert v.img_ha in pushed, f"core image {v.img_ha} was not pushed (built: {pushed})"
+    logger.info("pushed: %s", ", ".join(pushed))
 
 
 @beartype
@@ -1382,11 +1409,37 @@ def stage_pull(v: Versions) -> None:
     """Not in all: this release's images from the registry (see push) under this build's local
     names, to build more wheels on another machine without rebuilding the images (the registry
     login, e.g. gh auth token | docker login ghcr.io, is up to the machine)."""
-    registry = os.environ.get("REGISTRY", "ghcr.io/valievkarim/homeassistant-armv7-alpine")
+    reg = registry()
     for img in v.images:
-        remote = f"{registry}/{img.removeprefix(f'local/{OPT.name}/')}"
+        remote = f"{reg}/{img.removeprefix(f'local/{OPT.name}/')}"
         run(["docker", "pull", "--platform", PLATFORM, remote])
         run(["docker", "tag", remote, img])
+
+
+@beartype
+def stage_pull_base(v: Versions) -> None:
+    """Not in all: upstream's published base-python and homeassistant-base images for this
+    release's chain (UPSTREAM_REGISTRY, default upstream's GHCR namespace) under this build's
+    local names, so a delta build need not rebuild CPython and the ssocr/libcec/telldus/
+    picotts stages under QEMU. Requires --python-optimize: upstream's clean tags are the
+    optimized builds, the -noopt tags are not published. Images already present are kept."""
+    upstream = os.environ.get("UPSTREAM_REGISTRY", UPSTREAM_REGISTRY)
+    for img in (v.img_python, v.img_ha_base):
+        if succeeds(["docker", "image", "inspect", img]):
+            logger.info("image exists, keeping: %s", img)
+            continue
+        remote = f"{upstream}/{img.removeprefix(f'local/{OPT.name}/')}"
+        run(["docker", "pull", "--platform", PLATFORM, remote])
+        run(["docker", "tag", remote, img])
+
+
+@beartype
+def stage_core_download(v: Versions) -> None:
+    """The plan's download.txt pins (wheels PyPI already has for armv7 musl/cp314) into the
+    local index. Companion to stage_plan/stage_wheels_chunks for delta builds, where the
+    index was seeded (tools/seed_index.py) and the plan is small; hacs_download does the
+    same for the HACS plan."""
+    download(v, v.tmp / "plan")
 
 
 @beartype

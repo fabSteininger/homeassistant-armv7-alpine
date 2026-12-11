@@ -23,6 +23,7 @@ Base image tag form: `armv7-base-python:<python>-alpine<alpine>-<docker_base>`
 | 2026.8.0 | 2026.07.0 | 2026.07.0 | 3.14.6 | 3.14-alpine3.24-2026.06.1 | Yes | see caveats |
 | 2026.9.0 | 2026.07.0 | 2026.07.0 | 3.14.6 | 3.14-alpine3.24-2026.06.1 | Yes | see caveats |
 | 2026.10.0 | 2026.07.0 | 2026.07.0 | 3.14.6 | 3.14-alpine3.24-2026.06.1 | Yes | triple verified; full sweep not rerun |
+| 2026.12.0–2026.12.2 | 2026.10.0 | 2026.10.3 | 3.14.10 | 3.14-alpine3.24-2026.10.3 | Yes (delta) | all four patches `git apply --check` clean (checked 2026-12-11); identical chain across 12.0/12.1/12.2, so the delta pipeline (.github/workflows/build.yml) reuses upstream's published base images and wheel index and builds only the missing pins |
 
 ## Caveats for "Yes" rows
 

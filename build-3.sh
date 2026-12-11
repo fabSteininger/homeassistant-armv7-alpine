@@ -1,6 +1,7 @@
 #!/bin/bash
-# Build every HA release from newest back to 2026.7.0 (6.x dropped: av-16.0.1
-# cannot compile in the 2026.06.0 builder).
+# Build every HA release in VERSIONS below (fork default: just 2026.12.2; the
+# commented-out older releases work too - 6.x dropped: av-16.0.1 cannot compile
+# in the 2026.06.0 builder).
 # Usage: ./build-3.sh [stages...] (default: all), e.g.
 #   ./build-3.sh hacs_requirements hacs_resolve hacs_plan hacs_download hacs_wheels ha_compiled
 # Exits on the first failed build with: notify "build-3 error"
@@ -10,13 +11,18 @@ set -o errexit
 set -o pipefail
 cd "$(dirname "$0")"
 
+# Upstream relied on a shell function/alias from the author's environment; fall back to echo.
+if ! declare -F notify >/dev/null 2>&1; then
+  notify() { echo "notify: $*"; }
+fi
+
 STAGES=("$@")
 if [ "${#STAGES[@]}" -eq 0 ]; then
   STAGES=(all)
 fi
 
 VERSIONS=(
-  2026.12.0
+  2026.12.2
 #  2026.11.3
 #  2026.11.2
 #  2026.11.1

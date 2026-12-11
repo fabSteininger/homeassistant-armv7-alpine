@@ -1,0 +1,41 @@
+name: CI (static checks)
+
+# Fast checks on every push/PR: Python compiles, all workflow YAML parses, and
+# build.py's version chain for DEFAULT_HA_VERSION resolves with every patch in
+# patches/ applying cleanly (build.py's clone() applies them). No image builds.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+
+      - name: Compile Python sources
+        run: uv run python -m compileall -q build.py tools
+
+      - name: Workflow YAML parses
+        run: >
+          uv run python -c "import glob, yaml;
+          [yaml.safe_load(open(f)) for f in sorted(glob.glob('.github/workflows/*.yml'))];
+          print('yaml ok')"
+
+      - name: seed_index.py runs
+        run: uv run python tools/seed_index.py --help >/dev/null && echo ok
+
+      - name: Version chain + patches apply for the default HA version
+        run: |
+          uv run python - <<'PY'
+          import build
+          v = build.versions(build.DEFAULT_HA_VERSION)
+          print(v)
+          PY

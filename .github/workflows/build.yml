@@ -1,0 +1,205 @@
+name: Build armv7 Home Assistant image
+
+# Rebuilds Home Assistant Core for linux/arm/v7 (Alpine/musl) and pushes to GHCR.
+#
+# Modes:
+# - delta (default): reuse upstream's published armv7 base-python + homeassistant-base
+#   images and public wheel index (identical base chain for the 2026.12.x patches),
+#   build only the wheels the requested release is missing, then the core image.
+#   Designed to finish inside GitHub-hosted runner limits.
+# - full: upstream's from-scratch build (CPython PGO+LTO, every wheel, HACS checks).
+#   Takes far longer than the 6 h GitHub-hosted job limit: use a self-hosted runner
+#   (runner input) and a large timeout_minutes.
+#
+# First push creates new GHCR packages (private by default): make them public once in
+# each package's settings (owner avatar -> Your packages -> armv7-homeassistant ->
+# Package settings -> Change visibility), or pulling the image needs a token.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ha_version:
+        description: "Home Assistant release to build"
+        type: string
+        default: "2026.12.2"
+      mode:
+        description: "delta = reuse upstream base images + wheel index; full = build everything from source"
+        type: choice
+        options: [delta, full]
+        default: delta
+      runner:
+        description: "Runner label"
+        type: string
+        default: "ubuntu-24.04-arm"
+      push:
+        description: "Push images to GHCR (ghcr.io/<owner>/<repo>/...)"
+        type: boolean
+        default: true
+      boottest:
+        description: "Boot-test the core image under emulation (delta mode)"
+        type: boolean
+        default: false
+      tag_latest:
+        description: "Also tag/push :latest for the core image"
+        type: boolean
+        default: false
+      timeout_minutes:
+        description: "Job timeout (GitHub-hosted runners are capped at 360)"
+        type: number
+        default: 360
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-${{ inputs.ha_version }}-${{ inputs.mode }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    env:
+      HA_VERSION: ${{ inputs.ha_version }}
+      REGISTRY: ghcr.io/${{ github.repository }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lowercase registry and free disk space
+        shell: bash
+        run: |
+          echo "REGISTRY=$(echo "$REGISTRY" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+          df -h /
+          for d in /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache; do
+            sudo rm -rf "$d" || true
+          done
+          df -h /
+
+      - name: Set up QEMU (armv7/arm64)
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm,arm64
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Install GNU parallel
+        shell: bash
+        run: |
+          command -v parallel >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq parallel; }
+          parallel --version | head -1
+
+      - name: Cache wheels and build caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            wheels
+            cache/sdists
+            cache/pip
+            cache/uv-armv7
+            cache/uv-hacs-armv7-native
+          key: ${{ runner.os }}-${{ runner.arch }}-ha${{ inputs.ha_version }}-wheels-${{ hashFiles('freeze/official-*.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-ha${{ inputs.ha_version }}-wheels-
+            ${{ runner.os }}-${{ runner.arch }}-wheels-
+
+      # ---------------- delta mode ----------------
+      - name: Delta - pull upstream base images
+        if: inputs.mode == 'delta'
+        run: uv run python build.py --python-optimize pull_base
+
+      - name: Delta - freeze from the official image
+        if: inputs.mode == 'delta'
+        run: |
+          uv run python build.py --python-optimize freeze
+          docker rmi "ghcr.io/home-assistant/home-assistant:${HA_VERSION}" || true
+
+      - name: Delta - seed the wheel index from the public index
+        if: inputs.mode == 'delta'
+        shell: bash
+        run: |
+          cat > /tmp/versions.py <<'PY'
+          import os
+          import build
+          v = build.versions(os.environ["HA_VERSION"])
+          print(v.freeze)
+          print(v.src_core / "requirements.txt")
+          print(v.src_core / "requirements_all.txt")
+          print(v.src_wheels / "requirements.txt")
+          print(v.src_wheels / f"requirements_{v.cpython_abi}.txt")
+          print(v.src_docker / "requirements.txt")
+          print(v.python)
+          PY
+          mapfile -t V < <(uv run python /tmp/versions.py)
+          echo "pins: ${V[*]:0:6} (python ${V[6]})"
+          uv run python tools/seed_index.py "${V[@]:0:6}" \
+            --wheels-dir wheels/musllinux --python "${V[6]}" \
+            --report "tmp/seed-missing.txt"
+
+      - name: Delta - wheels builder images
+        if: inputs.mode == 'delta'
+        run: uv run python build.py --python-optimize wheels_builder wheels_builder_deps wheels_builder_apk
+
+      - name: Delta - missing wheels, core image, verify
+        if: inputs.mode == 'delta'
+        run: |
+          uv run python build.py --python-optimize \
+            curl_cffi uv_resolve plan core_download wheels_chunks \
+            wheels_integrations wheels_core core verify
+
+      - name: Delta - boot test
+        if: inputs.mode == 'delta' && inputs.boottest
+        run: uv run python build.py --python-optimize boottest
+
+      # ---------------- full mode ----------------
+      - name: Full - build everything from source (self-hosted recommended)
+        if: inputs.mode == 'full'
+        run: |
+          echo "::warning::Full mode rebuilds CPython with PGO+LTO and every wheel under QEMU; this exceeds the GitHub-hosted 6h limit on purpose - use a self-hosted runner."
+          uv run python build.py --python-optimize all
+
+      # ---------------- push ----------------
+      - name: Push to GHCR
+        if: inputs.push
+        run: |
+          uv run python build.py --python-optimize push
+          if [ "${{ inputs.tag_latest }}" = "true" ]; then
+            docker tag "local/wheels/armv7-homeassistant:${HA_VERSION}" "${REGISTRY}/armv7-homeassistant:latest"
+            docker push "${REGISTRY}/armv7-homeassistant:latest"
+          fi
+
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## armv7 build: HA ${HA_VERSION} (${{ inputs.mode }})"
+            echo
+            echo "Registry: \`${REGISTRY}\`"
+            echo
+            echo '```'
+            docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep -E 'local/|homeassistant' || true
+            echo '```'
+            if [ -f tmp/seed-missing.txt ]; then
+              echo "### Pins missing from the public wheel index (built/downloaded as delta)"
+              echo '```'
+              cat tmp/seed-missing.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-${{ inputs.ha_version }}-${{ inputs.mode }}
+          path: |
+            log/
+            logs/
+            tmp/**/seed-missing.txt
+            tmp/*/*.log
+          if-no-files-found: ignore
+          retention-days: 7

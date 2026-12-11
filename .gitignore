@@ -1,0 +1,12 @@
+# build.py working state (regenerated / downloaded per build)
+src/
+wheels/
+build-3/
+cache/
+tmp/
+logs/
+log/
+keys/
+
+__pycache__/
+.venv/

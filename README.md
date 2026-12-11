@@ -1,29 +1,44 @@
-# Home Assistant for armv7 (Alpine/musl)
+# Home Assistant for armv7 (Alpine/musl) — 2026.12.2 fork
 
-Unofficial build: Home Assistant Core images and a matching
-Python wheel index for 32-bit ARM (`linux/arm/v7`: Raspberry Pi 2/3,
-Zero 2 W, Cubietruck/Cubieboard3 and the like), built from the official Dockerfiles with the
-official wheels builder under QEMU. It is not affiliated with or supported
-by Home Assistant or the Open Home Foundation.
+Unofficial fork of [valievkarim/homeassistant-armv7-alpine](https://github.com/valievkarim/homeassistant-armv7-alpine),
+which builds Home Assistant Core images and a matching Python wheel index for
+32-bit ARM (`linux/arm/v7`: Raspberry Pi 2/3, Zero 2 W, Cubietruck/Cubieboard3
+and the like) from the official Dockerfiles with the official wheels builder
+under QEMU. It is not affiliated with or supported by Home Assistant or the
+Open Home Foundation.
 
-Every release is pinned to the exact package versions of the official image,
-boot-tested, and checked against all HACS integrations. CPython 3.14 is
-built with PGO+LTO; the image is preconfigured to install from the wheel
-index below.
+This fork adds what upstream's setup lacked for a reproducible rebuild of a
+newer release:
+
+- **2026.12.2**: `DEFAULT_HA_VERSION`, `build-3.sh`, and the per-release records
+  updated to the latest patch release (2026-12-10). Its whole base chain
+  (docker `2026.10.3`, wheels `2026.10.0`, CPython 3.14.10, Alpine 3.24) is
+  identical to 2026.12.0's, and all four `patches/*.patch` apply cleanly
+  (verified; `ha-version-compat.md`).
+- **GitHub Actions pipeline** (`.github/workflows/build.yml`) that rebuilds the
+  image and pushes it to GHCR — `ghcr.io/<repo-owner>/<repo>/armv7-homeassistant:<version>`
+  — including a **delta mode** that reuses upstream's already published
+  `armv7-base-python`/`armv7-homeassistant-base` images and public wheel index
+  and builds only the missing wheels, so it fits in GitHub-hosted runner limits.
+  A **full mode** rebuilds everything from source for a self-hosted runner.
+- `tools/seed_index.py`: seeds a local wheel directory from the public index
+  over plain HTTP, downloading only the wheels the requested release's pins need
+  (no R2 credentials needed).
+- `build.py` stages `pull_base` (reuse upstream base images) and `core_download`
+  (PyPI wheels from the plan), and a CI-aware `push` stage (`GITHUB_TOKEN`,
+  `$REGISTRY`, skips images a delta build did not produce).
 
 ## Images
 
-Latest:
+Latest built by this repo's pipeline (replace `OWNER` with the repo owner):
 
 ```
-ghcr.io/valievkarim/homeassistant-armv7-alpine/armv7-homeassistant:2026.12.0
+ghcr.io/OWNER/homeassistant-armv7-alpine/armv7-homeassistant:2026.12.2
 ```
 
-Other tags: `2026.7.0`, `2026.7.1`, `2026.7.2`, `2026.7.3`, `2026.7.4`,
-`2026.8.0`, `2026.8.1`, `2026.8.2`, `2026.8.3`,
-`2026.9.0`, `2026.9.1`, `2026.9.2`, `2026.9.3`, `2026.9.4`,
-`2026.10.0`, `2026.10.1`, `2026.10.2`, `2026.10.3`, `2026.10.4`,
-`2026.11.0`, `2026.11.1`, `2026.11.2`, `2026.11.3`
+Upstream's published tags (same image naming, `ghcr.io/valievkarim/...`):
+`2026.7.0`–`2026.7.4`, `2026.8.0`–`2026.8.3`, `2026.9.0`–`2026.9.4`,
+`2026.10.0`–`2026.10.4`, `2026.11.0`–`2026.11.3`, `2026.12.0`.
 
 ## Running it
 
@@ -32,26 +47,92 @@ replacing `ghcr.io/home-assistant/home-assistant:stable` with the image tag
 above. The guide's Compose file already maps a persistent `/config` volume;
 keep that mapping.
 
+## Building via GitHub Actions (recommended)
+
+1. Push/fork this repo to your GitHub account (the **first push to GHCR creates
+   private packages** — after the first successful run, open each package under
+   your profile → Packages → `armv7-homeassistant` → Package settings → Change
+   visibility → Public, once).
+2. **Actions → Build armv7 Home Assistant image → Run workflow.** Defaults:
+   `ha_version=2026.12.2`, `mode=delta`, `runner=ubuntu-24.04-arm`,
+   `push=true`. The delta run pulls upstream's base images, freezes the
+   official arm64 image's pins, seeds the needed wheels from the public index,
+   builds only the missing ones (for 2026.12.2: chiefly `meteorjson` plus the
+   pure-Python pin bumps, downloaded from PyPI), builds and verifies the core
+   image, and pushes it to `ghcr.io/<owner>/<repo>/armv7-homeassistant:2026.12.2`.
+3. Optional inputs: `boottest` (boot the image under emulation), `tag_latest`,
+   `timeout_minutes`, `runner` (e.g. `self-hosted`).
+4. `mode=full` runs upstream's complete `./build.py --python-optimize all`
+   (CPython PGO+LTO and every wheel under QEMU, plus HACS checks). That takes
+   far longer than the 6-hour GitHub-hosted limit — pair it with a self-hosted
+   runner label and a large `timeout_minutes`.
+
+Every push/PR to `main` also runs `.github/workflows/ci.yml`: Python compiles,
+workflow YAML parses, and the version chain + patches are checked against
+`DEFAULT_HA_VERSION`.
+
+## Rebuilding locally
+
+Prerequisites: Docker with armv7 binfmt/QEMU (`docker run --privileged
+--rm tonistiigi/binfmt --install arm,arm64`), Python ≥3.12 with
+[uv](https://docs.astral.sh/uv/), GNU parallel, and `gh` (push only, with
+`write:packages`).
+
+Delta rebuild of 2026.12.2 (minutes-to-hours, depending on QEMU):
+
+```bash
+export HA_VERSION=2026.12.2
+export REGISTRY=ghcr.io/<you>/homeassistant-armv7-alpine   # push/pull destination
+
+uv run python build.py --python-optimize pull_base freeze
+uv run python tools/seed_index.py \
+  freeze/official-2026.12.2.txt \
+  src/core-2026.12.2/requirements.txt \
+  src/core-2026.12.2/requirements_all.txt \
+  src/wheels-2026.10.0/requirements.txt \
+  src/wheels-2026.10.0/requirements_cp314.txt \
+  src/docker-2026.10.3/requirements.txt \
+  --wheels-dir wheels/musllinux --python 3.14 --report tmp/seed-missing.txt
+
+uv run python build.py --python-optimize wheels_builder wheels_builder_deps wheels_builder_apk
+uv run python build.py --python-optimize \
+  curl_cffi uv_resolve plan core_download wheels_chunks \
+  wheels_integrations wheels_core core verify
+uv run python build.py --python-optimize push   # gh auth login -h github.com -s write:packages
+```
+
+(The `src/<repo>-<tag>` paths are those the 2026.12.2 chain resolves to; for
+another `HA_VERSION` they follow from `build.versions()` — after any
+`build.py` run, just `ls src/`.)
+
+Full from-scratch rebuild (upstream's original path — hours to days under QEMU):
+
+```bash
+./build-3.sh                      # every release in its VERSIONS list
+# or: HA_VERSION=2026.12.2 ./build.py --python-optimize all push
+```
+
 ## Wheel index
 
 PyPI ships no `armv7-musl` wheels for compiled dependencies, so without an
 index every install compiles numpy/scipy/grpcio/… on the device (hours, often
-OOM). This index holds prebuilt `musllinux_1_2_armv7l` wheels for the full
-dependency closure plus all HACS integrations:
+OOM). Upstream's index holds prebuilt `musllinux_1_2_armv7l` wheels for the
+full dependency closure plus all HACS integrations:
 
 ```
 https://ha-armv7-wheels.scopeful.io/musllinux-index/
 ```
 
-The index is browsable: the project list above, and the flat wheel list at
-`https://ha-armv7-wheels.scopeful.io/musllinux/`.
+Images reference this index (ahead of the official one) so runtime dependency
+installs resolve prebuilt wheels instead of compiling on the device. Note the
+delta caveat: wheels a delta build compiles locally (e.g. `meteorjson` for
+2026.12.2) are used to build the image — that release's core pins are installed
+from the local index — but they are not added to upstream's public index, so a
+runtime install that needs such a wheel would still compile on the device.
+The full pipeline (`./build.py … publish`, needing upstream's R2 keys) is the
+way to extend the public index itself.
 
-The images reference this index (ahead of the official one) so that
-runtime dependency installs — HACS custom integrations and their
-requirements, installed on first boot — resolve prebuilt wheels instead of
-compiling on the device.
-
-## How the wheel index is built
+## How the wheel index is built (upstream)
 
 Each release pins the exact package versions of the official arm64 image
 (`freeze/official-<ver>.txt`). For every pin, in order:
@@ -63,24 +144,13 @@ Each release pins the exact package versions of the official arm64 image
 4. **Shim packages** (`shims/`) — local sources for dependencies with no
    armv7 build at all (e.g. `mini-racer`, backed by QuickJS instead of V8).
 
-Build dependencies resolve in isolated environments; the finished wheels are
-merged into one shared index that every release builds on.
-
-All HACS integrations go through the same pipeline: their requirements are
-resolved, pure-Python wheels are downloaded from PyPI, the rest is rebuilt
-from source, and every integration's requirements then go through a dependency
-install dry run against the local index (`reports/hacs-<ver>-ok.txt`).
-
-## Rebuilding
-
-Everything needed is in this repo: `./build-3.sh` builds all versions,
-`./build.py --wheels <dir> publish` uploads the index, `./build.py push`
-(with `HA_VERSION` set) uploads the images. See `./build.py --help`.
+All HACS integrations go through the same pipeline (see `build.py --help` and
+`reports/hacs-<ver>-ok.txt`).
 
 ## Per-release records
 
 - `freeze/official-<ver>.txt` — the official arm64 image's package freeze the
   release is pinned to.
 - `reports/hacs-<ver>-ok.txt` / `hacs-<ver>-failed.txt` — HACS-integration
-  dependency dry-run results against the local index for every integration.
+  dependency dry-run results for every integration (full builds).
 - `ha-version-compat.md` — which upstream monthly versions the build works for.
