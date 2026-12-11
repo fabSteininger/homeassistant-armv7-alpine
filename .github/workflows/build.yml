@@ -123,6 +123,8 @@ jobs:
         run: |
           cat > /tmp/versions.py <<'PY'
           import os
+          import sys
+          sys.path.insert(0, os.getcwd())  # script dir is /tmp, not the checkout
           import build
           v = build.versions(os.environ["HA_VERSION"])
           print(v.freeze)
@@ -134,6 +136,7 @@ jobs:
           print(v.python)
           PY
           mapfile -t V < <(uv run python /tmp/versions.py)
+          [ "${#V[@]}" -eq 7 ] || { echo "versions.py produced ${#V[@]} lines, expected 7: ${V[*]}"; exit 1; }
           echo "pins: ${V[*]:0:6} (python ${V[6]})"
           uv run python tools/seed_index.py "${V[@]:0:6}" \
             --wheels-dir wheels/musllinux --python "${V[6]}" \

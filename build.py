@@ -485,6 +485,9 @@ def versions(ha: str) -> Versions:
     python, alpine, docker_base = base.groups()
     python_dockerfile = (clone("home-assistant/docker-base", docker_base, "docker-base") / "python" / python / "Dockerfile").read_text()
     python_full = single_match(r"^ARG PYTHON_VERSION=(.+)$", python_dockerfile, "python Dockerfile").group(1)
+    # Eager like the other three chains: src/wheels-<ver>/ must exist after any run, not only
+    # after a wheels stage (pin seeding and the like read its requirements files).
+    clone("home-assistant/wheels", wheels_version(workflow), "wheels")
     return Versions(ha=ha, docker=docker, wheels=wheels_version(workflow), python=python, alpine=alpine, docker_base=docker_base,
                     python_full=python_full, apk_core=apk_core, apk_integrations=apk_integrations, skip_core=skip_core,
                     skip_integrations=skip_integrations)
