@@ -53,11 +53,11 @@ jobs:
           fi
           echo "chain for $VER: docker=$DOCKER_VER base-python=$BUILD_FROM"
           UPSTREAM_OK=0
-          if [ -n "$BUILD_FROM" ] && docker manifest inspect "ghcr.io/valievkarim/homeassistant-armv7-alpine/armv7-base-python:$BUILD_FROM" >/dev/null 2>&1; then
+          if [ -n "$BUILD_FROM" ] && { docker manifest inspect "$REG/armv7-base-python:$BUILD_FROM" >/dev/null 2>&1 || docker manifest inspect "ghcr.io/valievkarim/homeassistant-armv7-alpine/armv7-base-python:$BUILD_FROM" >/dev/null 2>&1; }; then
             UPSTREAM_OK=1
           fi
           AGE_DAYS=$(curl -fsSL https://api.github.com/repos/home-assistant/core/releases/latest 2>/dev/null | python3 -c "import sys,json,datetime; d=json.load(sys.stdin); p=datetime.datetime.fromisoformat(d['published_at'].replace('Z','+00:00')); print((datetime.datetime.now(datetime.timezone.utc)-p).days)" 2>/dev/null || echo 99)
-          echo "upstream base ready: $UPSTREAM_OK, release age: ${AGE_DAYS}d"
+          echo "base image ready (own or upstream): $UPSTREAM_OK, release age: ${AGE_DAYS}d"
           if [ "$UPSTREAM_OK" = 0 ] && [ "$AGE_DAYS" -lt 3 ]; then
             echo "upstream armv7 base image for this chain not published yet - waiting, will recheck tomorrow"
             echo "## HA $VER: waiting for upstream armv7 base image (base-python:$BUILD_FROM), release age ${AGE_DAYS}d" >> "$GITHUB_STEP_SUMMARY"

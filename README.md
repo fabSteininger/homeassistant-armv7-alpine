@@ -26,9 +26,9 @@ newer release:
 - `tools/seed_index.py`: seeds a local wheel directory from the public index
   over plain HTTP, downloading only the wheels the requested release's pins need
   (no R2 credentials needed).
-- `build.py` stages `ensure_base` (reuse upstream base images for the exact
-  chain tags, building them locally only if upstream has not published them
-  yet) and `core_download` (PyPI wheels from the plan), and a CI-aware `push`
+- `build.py` stages `ensure_base` (reuse base images for the exact chain
+  tags: our own GHCR copy first, then upstream's, else built from the
+  official CPython/docker-base sources) and `core_download` (PyPI wheels from the plan), and a CI-aware `push`
   stage (`GITHUB_TOKEN`, `$REGISTRY`, skips images a delta build did not produce).
 
 ## Images
@@ -80,9 +80,11 @@ from "whatever is current":
    arm64 image (or the committed `freeze/official-<ha_version>.txt`).
 3. `tools/seed_index.py` downloads exactly the wheels matching the freeze +
    requirements pins from the public index (the index only grows, pins are exact).
-4. `ensure_base` reuses upstream's published `armv7-base-python` /
-   `armv7-homeassistant-base` images for the exact chain tags; only if upstream
-   has not published a tag yet (brand-new monthly chain) are they built locally.
+4. `ensure_base` reuses published `armv7-base-python` /
+   `armv7-homeassistant-base` images for the exact chain tags (our own GHCR
+   copy first, then upstream's — same recipe); if neither exists yet
+   (brand-new monthly chain) they are built locally from the official
+   CPython/docker-base sources at the resolved tag.
 5. `plan`/`core_download`/`wheels_chunks` compile or download only pins still
    missing, then `core` builds and `verify` asserts version parity with the
    official image. `push` publishes to `ghcr.io/<owner>/<repo>/...`.

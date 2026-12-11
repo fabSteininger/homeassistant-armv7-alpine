@@ -1453,18 +1453,27 @@ def try_pull(img: str, upstream: str) -> bool:
 def stage_ensure_base(v: Versions) -> None:
     """Not in all: guarantee this release's base-python and homeassistant-base images under
     this build's local names, deterministically for the chain versions() resolved from the
-    HA tag. Preferred source is upstream's published images for the exact tags
-    (UPSTREAM_REGISTRY, default upstream's GHCR namespace), so a delta build need not
-    rebuild CPython and the ssocr/libcec/telldus/picotts stages under QEMU; a tag upstream
-    has not published yet (new monthly chain) is built here by the upstream stages instead.
+    HA tag. Pull order for the exact chain tags: our own registry first ($REGISTRY --
+    a base chain we built from CPython source and pushed on an earlier run), then
+    upstream's published images (UPSTREAM_REGISTRY, default upstream's GHCR namespace),
+    else build from the official home-assistant/docker-base sources at the resolved tag
+    (CPython downloaded from python.org by its Dockerfile, PGO+LTO) right here. All three
+    are the same recipe, so a delta build need not rebuild CPython and the ssocr/libcec/
+    telldus/picotts stages under QEMU when a copy already exists; the source build is the
+    reliable fallback that makes the pipeline independent of upstream's publish timing.
     Requires --python-optimize: upstream's clean base-python tag is the optimized build,
     the -noopt tag is not published. The homeassistant-base fallback needs the wheels
     builder and a seeded index, so run freeze + seeding before this stage."""
     upstream = os.environ.get("UPSTREAM_REGISTRY", UPSTREAM_REGISTRY)
-    if not succeeds(["docker", "image", "inspect", v.img_python]) and not try_pull(v.img_python, upstream):
+    registries = list(dict.fromkeys(r for r in (os.environ.get("REGISTRY"), upstream) if r))
+
+    def pulled(img: str) -> bool:
+        return any(try_pull(img, reg) for reg in registries)
+
+    if not succeeds(["docker", "image", "inspect", v.img_python]) and not pulled(v.img_python):
         stage_base(v)
         stage_python(v)
-    if not succeeds(["docker", "image", "inspect", v.img_ha_base]) and not try_pull(v.img_ha_base, upstream):
+    if not succeeds(["docker", "image", "inspect", v.img_ha_base]) and not pulled(v.img_ha_base):
         stage_wheels_builder(v)
         stage_wheels_builder_deps(v)
         stage_wheels_ha_base(v)
