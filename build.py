@@ -184,9 +184,20 @@ PATCHELF = ROOT / "cache" / f"patchelf-{PATCHELF_VERSION}"
 # HA_PARALLEL overrides the count (CI sets it to the runner's core count; oversubscribing
 # emulated containers beyond the host cores thrashes).
 PARALLEL = int(os.environ.get("HA_PARALLEL", "8"))
-# Built alone with all CPUs before the parallel builders (hours at one job)
-HEAVY = ["grpcio"]
+# Built alone with all CPUs before the parallel builders (hours at one job). awscrt (aws-c-*
+# C libraries) and meteorjson (Rust) joined grpcio here: in parallel chunk jobs they were
+# serialized to -j1 by SINGLE_JOB_ENV and awscrt alone took >20 min to reach ~60% under QEMU.
+HEAVY = ["grpcio", "awscrt", "meteorjson"]
 SINGLE_JOB_ENV = ["BUILDER_JOBS=1", "CARGO_BUILD_JOBS=1", "CMAKE_BUILD_PARALLEL_LEVEL=1", "GRPC_PYTHON_BUILD_EXT_COMPILER_JOBS=1"]
+
+
+def parallel_env() -> list[str]:
+    """Job counts for one build container: the host core count when HA_PARALLEL pins total
+    parallelism (CI sets it to nproc), else empty (builder defaults)."""
+    if "HA_PARALLEL" not in os.environ:
+        return []
+    return [f"BUILDER_JOBS={PARALLEL}", f"CARGO_BUILD_JOBS={PARALLEL}",
+            f"CMAKE_BUILD_PARALLEL_LEVEL={PARALLEL}", f"GRPC_PYTHON_BUILD_EXT_COMPILER_JOBS={PARALLEL}"]
 
 FREEZE_PIN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*==")
 
@@ -914,7 +925,7 @@ def chunks_build(v: Versions, plan_dir: Path, workdir: Path, tag: str, cache: st
     rest = [line for line in runtime if not is_heavy.match(line)]
     failed = []
 
-    env = ["BUILDER_NO_DEPS=1", "PIP_VERBOSE=1"]
+    env = ["BUILDER_NO_DEPS=1", "PIP_VERBOSE=1", *parallel_env()]
     for f in [*sorted(plan_dir.glob("*-layer*.txt")), heavy]:
         if not f.read_text().strip():
             continue
@@ -931,7 +942,7 @@ def chunks_build(v: Versions, plan_dir: Path, workdir: Path, tag: str, cache: st
     jobs, tags = [], []
     # Single-threaded per package only makes sense with many packages in flight; a lone
     # remaining package (delta builds: typically meteorjson) may use all cores instead.
-    job_env = env if len(rest) == 1 else [*env, *SINGLE_JOB_ENV]
+    job_env = env if len(rest) == 1 else [*env, *(parallel_env() or SINGLE_JOB_ENV)]
     for pin in rest:
         pkg_tag = f"{tag}-{re.sub(r'[^A-Za-z0-9_.-]', '-', pin.replace('==', '-'))}"
         req = runs / f"{pkg_tag}.txt"
