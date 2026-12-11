@@ -44,9 +44,9 @@ on:
         type: boolean
         default: false
       timeout_minutes:
-        description: "Job timeout (GitHub-hosted runners are capped at 360)"
-        type: number
-        default: 360
+        description: "Job timeout in minutes (GitHub-hosted runners are capped at 360)"
+        type: string
+        default: "360"
 
 permissions:
   contents: read
@@ -59,7 +59,7 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: ${{ inputs.timeout_minutes }}
+    timeout-minutes: ${{ fromJSON(inputs.timeout_minutes) }}
     env:
       HA_VERSION: ${{ inputs.ha_version }}
       REGISTRY: ghcr.io/${{ github.repository }}
