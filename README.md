@@ -36,7 +36,7 @@ newer release:
 Latest built by this repo's pipeline (replace `OWNER` with the repo owner):
 
 ```
-ghcr.io/OWNER/homeassistant-armv7-alpine/armv7-homeassistant:2026.12.2
+ghcr.io/fabSteininger/homeassistant-armv7-alpine/armv7-homeassistant:2026.12.2
 ```
 
 Upstream's published tags (same image naming, `ghcr.io/valievkarim/...`):
