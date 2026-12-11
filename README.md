@@ -16,17 +16,20 @@ newer release:
   identical to 2026.12.0's, and all four `patches/*.patch` apply cleanly
   (verified; `ha-version-compat.md`).
 - **GitHub Actions pipeline** (`.github/workflows/build.yml`) that rebuilds the
-  image and pushes it to GHCR — `ghcr.io/<repo-owner>/<repo>/armv7-homeassistant:<version>`
-  — including a **delta mode** that reuses upstream's already published
+  image and pushes it to GHCR — `ghcr.io/<repo-owner>/<repo>/armv7-homeassistant:<version>`.
+  It always builds the **delta**: reuse upstream's already published
   `armv7-base-python`/`armv7-homeassistant-base` images and public wheel index
-  and builds only the missing wheels, so it fits in GitHub-hosted runner limits.
-  A **full mode** rebuilds everything from source for a self-hosted runner.
+  for the release's exact base chain, and compile only the missing wheels, so it
+  fits in GitHub-hosted runner limits. A scheduled watcher
+  (`.github/workflows/build-latest.yml`) dispatches it automatically for each
+  new official Home Assistant release.
 - `tools/seed_index.py`: seeds a local wheel directory from the public index
   over plain HTTP, downloading only the wheels the requested release's pins need
   (no R2 credentials needed).
-- `build.py` stages `pull_base` (reuse upstream base images) and `core_download`
-  (PyPI wheels from the plan), and a CI-aware `push` stage (`GITHUB_TOKEN`,
-  `$REGISTRY`, skips images a delta build did not produce).
+- `build.py` stages `ensure_base` (reuse upstream base images for the exact
+  chain tags, building them locally only if upstream has not published them
+  yet) and `core_download` (PyPI wheels from the plan), and a CI-aware `push`
+  stage (`GITHUB_TOKEN`, `$REGISTRY`, skips images a delta build did not produce).
 
 ## Images
 
@@ -53,23 +56,46 @@ keep that mapping.
    private packages** — after the first successful run, open each package under
    your profile → Packages → `armv7-homeassistant` → Package settings → Change
    visibility → Public, once).
-2. **Actions → Build armv7 Home Assistant image → Run workflow.** Defaults:
-   `ha_version=2026.12.2`, `mode=delta`, `runner=ubuntu-24.04-arm`,
-   `push=true`. The delta run pulls upstream's base images, freezes the
-   official arm64 image's pins, seeds the needed wheels from the public index,
-   builds only the missing ones (for 2026.12.2: chiefly `meteorjson` plus the
-   pure-Python pin bumps, downloaded from PyPI), builds and verifies the core
-   image, and pushes it to `ghcr.io/<owner>/<repo>/armv7-homeassistant:2026.12.2`.
-3. Optional inputs: `boottest` (boot the image under emulation), `tag_latest`,
+2. **Actions → Build armv7 Home Assistant image → Run workflow.** Input
+   `ha_version` defaults to `latest` (newest stable official release, resolved
+   once at run start); pass an explicit version such as `2026.12.2` to rebuild
+   that exact release. Optional inputs: `boottest`, `tag_latest`,
    `timeout_minutes`, `runner` (e.g. `self-hosted`).
-4. `mode=full` runs upstream's complete `./build.py --python-optimize all`
-   (CPython PGO+LTO and every wheel under QEMU, plus HACS checks). That takes
-   far longer than the 6-hour GitHub-hosted limit — pair it with a self-hosted
-   runner label and a large `timeout_minutes`.
+3. The scheduled **Build latest official Home Assistant** workflow
+   (`.github/workflows/build-latest.yml`, daily) checks whether the newest
+   official release already has an image in GHCR and dispatches the build
+   above for it if not — that is the whole "new release" process, no manual
+   steps. It is a no-op for releases already built.
+
+### Why the delta build is deterministic for future releases
+
+Given a `ha_version`, every input is derived from that release itself, never
+from "whatever is current":
+
+1. `build.py`'s `versions()` clones home-assistant `core` at `<ha_version>`,
+   `docker` at its `BASE_IMAGE_VERSION`, `docker-base`/`wheels` at the tags
+   those workflows pin, and applies `patches/*.patch` (fails loudly if they
+   stop applying — `ci.yml` pre-checks this for the default version).
+2. The freeze is read from the official `ghcr.io/home-assistant/home-assistant:<ha_version>`
+   arm64 image (or the committed `freeze/official-<ha_version>.txt`).
+3. `tools/seed_index.py` downloads exactly the wheels matching the freeze +
+   requirements pins from the public index (the index only grows, pins are exact).
+4. `ensure_base` reuses upstream's published `armv7-base-python` /
+   `armv7-homeassistant-base` images for the exact chain tags; only if upstream
+   has not published a tag yet (brand-new monthly chain) are they built locally.
+5. `plan`/`core_download`/`wheels_chunks` compile or download only pins still
+   missing, then `core` builds and `verify` asserts version parity with the
+   official image. `push` publishes to `ghcr.io/<owner>/<repo>/...`.
+
+Patch releases (2026.12.2 → 2026.12.3 …) share the chain and index with their
+`.0`, so step 5 is a handful of wheels. A brand-new monthly chain may need
+more compiled wheels until upstream's armv7 release for it lands — the same
+pipeline still produces the image, it just takes longer (use a `self-hosted`
+runner and larger `timeout_minutes` in that case).
 
 Every push/PR to `main` also runs `.github/workflows/ci.yml`: Python compiles,
-workflow YAML parses, and the version chain + patches are checked against
-`DEFAULT_HA_VERSION`.
+workflow YAML parses, `build.yml` stage names are checked against `build.py`,
+and the version chain + patches are verified against `DEFAULT_HA_VERSION`.
 
 ## Rebuilding locally
 
@@ -84,7 +110,7 @@ Delta rebuild of 2026.12.2 (minutes-to-hours, depending on QEMU):
 export HA_VERSION=2026.12.2
 export REGISTRY=ghcr.io/<you>/homeassistant-armv7-alpine   # push/pull destination
 
-uv run python build.py --python-optimize pull_base freeze
+uv run python build.py --python-optimize freeze
 uv run python tools/seed_index.py \
   freeze/official-2026.12.2.txt \
   src/core-2026.12.2/requirements.txt \
@@ -94,6 +120,7 @@ uv run python tools/seed_index.py \
   src/docker-2026.10.3/requirements.txt \
   --wheels-dir wheels/musllinux --python 3.14 --report tmp/seed-missing.txt
 
+uv run python build.py --python-optimize ensure_base
 uv run python build.py --python-optimize wheels_builder wheels_builder_deps wheels_builder_apk
 uv run python build.py --python-optimize \
   wheels_curl_cffi uv_resolve plan core_download wheels_chunks \

@@ -1,15 +1,15 @@
 name: Build armv7 Home Assistant image
 
-# Rebuilds Home Assistant Core for linux/arm/v7 (Alpine/musl) and pushes to GHCR.
+# Always-delta rebuild of Home Assistant Core for linux/arm/v7 (Alpine/musl), pushed to GHCR.
+# Deterministic for a given ha_version: build.py's versions() resolves the exact upstream
+# chain (docker/wheels/Python/Alpine) from that release's own tags, the freeze is taken from
+# the official image of that exact release, the wheel index is seeded by those pins from the
+# public index, upstream's base images are reused for the exact chain tags (built locally
+# only if upstream has not published them yet), and only the missing wheels are compiled.
 #
-# Modes:
-# - delta (default): reuse upstream's published armv7 base-python + homeassistant-base
-#   images and public wheel index (identical base chain for the 2026.12.x patches),
-#   build only the wheels the requested release is missing, then the core image.
-#   Designed to finish inside GitHub-hosted runner limits.
-# - full: upstream's from-scratch build (CPython PGO+LTO, every wheel, HACS checks).
-#   Takes far longer than the 6 h GitHub-hosted job limit: use a self-hosted runner
-#   (runner input) and a large timeout_minutes.
+# ha_version=latest resolves home-assistant/core's latest stable release at run start;
+# pass an explicit version (e.g. 2026.12.2) to rebuild that release bit-for-bit the same way.
+# .github/workflows/build-latest.yml runs this automatically for each new official release.
 #
 # First push creates new GHCR packages (private by default): make them public once in
 # each package's settings (owner avatar -> Your packages -> armv7-homeassistant ->
@@ -19,14 +19,9 @@ on:
   workflow_dispatch:
     inputs:
       ha_version:
-        description: "Home Assistant release to build"
+        description: "Home Assistant release to build ('latest' = newest stable official release)"
         type: string
-        default: "2026.12.2"
-      mode:
-        description: "delta = reuse upstream base images + wheel index; full = build everything from source"
-        type: choice
-        options: [delta, full]
-        default: delta
+        default: "latest"
       runner:
         description: "Runner label"
         type: string
@@ -36,7 +31,7 @@ on:
         type: boolean
         default: true
       boottest:
-        description: "Boot-test the core image under emulation (delta mode)"
+        description: "Boot-test the core image under emulation"
         type: boolean
         default: false
       tag_latest:
@@ -53,7 +48,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: build-${{ inputs.ha_version }}-${{ inputs.mode }}
+  group: build-${{ inputs.ha_version }}
   cancel-in-progress: false
 
 jobs:
@@ -61,12 +56,27 @@ jobs:
     runs-on: ${{ inputs.runner }}
     timeout-minutes: ${{ fromJSON(inputs.timeout_minutes) }}
     env:
-      HA_VERSION: ${{ inputs.ha_version }}
       REGISTRY: ghcr.io/${{ github.repository }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Resolve HA version
+        id: resolve
+        shell: bash
+        env:
+          REQ: ${{ inputs.ha_version }}
+        run: |
+          if [ "$REQ" = "latest" ]; then
+            VER=$(curl -fsSL https://api.github.com/repos/home-assistant/core/releases/latest | python3 -c "import sys,json;print(json.load(sys.stdin)['tag_name'])")
+          else
+            VER="$REQ"
+          fi
+          echo "resolved HA version: $VER"
+          [[ "$VER" =~ ^[0-9]{4}\.[0-9]{1,2}\.[0-9]+$ ]] || { echo "::error::bad HA version: $VER"; exit 1; }
+          echo "HA_VERSION=$VER" >> "$GITHUB_ENV"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
 
       - name: Lowercase registry and free disk space
         shell: bash
@@ -101,24 +111,17 @@ jobs:
             cache/pip
             cache/uv-armv7
             cache/uv-hacs-armv7-native
-          key: ${{ runner.os }}-${{ runner.arch }}-ha${{ inputs.ha_version }}-wheels-${{ hashFiles('freeze/official-*.txt') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-${{ hashFiles('freeze/official-*.txt') }}
           restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-ha${{ inputs.ha_version }}-wheels-
+            ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-
             ${{ runner.os }}-${{ runner.arch }}-wheels-
 
-      # ---------------- delta mode ----------------
-      - name: Delta - pull upstream base images
-        if: inputs.mode == 'delta'
-        run: uv run python build.py --python-optimize pull_base
-
-      - name: Delta - freeze from the official image
-        if: inputs.mode == 'delta'
+      - name: Freeze pins from the official image
         run: |
           uv run python build.py --python-optimize freeze
           docker rmi "ghcr.io/home-assistant/home-assistant:${HA_VERSION}" || true
 
-      - name: Delta - seed the wheel index from the public index
-        if: inputs.mode == 'delta'
+      - name: Seed the wheel index from the public index
         shell: bash
         run: |
           cat > /tmp/versions.py <<'PY'
@@ -137,34 +140,27 @@ jobs:
           PY
           mapfile -t V < <(uv run python /tmp/versions.py)
           [ "${#V[@]}" -eq 7 ] || { echo "versions.py produced ${#V[@]} lines, expected 7: ${V[*]}"; exit 1; }
-          echo "pins: ${V[*]:0:6} (python ${V[6]})"
+          echo "chain resolved; python ${V[6]}; pin files: ${V[@]:0:6}"
           uv run python tools/seed_index.py "${V[@]:0:6}" \
             --wheels-dir wheels/musllinux --python "${V[6]}" \
             --report "tmp/seed-missing.txt"
 
-      - name: Delta - wheels builder images
-        if: inputs.mode == 'delta'
+      - name: Ensure base images (reuse upstream's, else build them)
+        run: uv run python build.py --python-optimize ensure_base
+
+      - name: Wheels builder images
         run: uv run python build.py --python-optimize wheels_builder wheels_builder_deps wheels_builder_apk
 
-      - name: Delta - missing wheels, core image, verify
-        if: inputs.mode == 'delta'
+      - name: Missing wheels, core image, verify
         run: |
           uv run python build.py --python-optimize \
             wheels_curl_cffi uv_resolve plan core_download wheels_chunks \
             wheels_integrations wheels_core core verify
 
-      - name: Delta - boot test
-        if: inputs.mode == 'delta' && inputs.boottest
+      - name: Boot test
+        if: inputs.boottest
         run: uv run python build.py --python-optimize boottest
 
-      # ---------------- full mode ----------------
-      - name: Full - build everything from source (self-hosted recommended)
-        if: inputs.mode == 'full'
-        run: |
-          echo "::warning::Full mode rebuilds CPython with PGO+LTO and every wheel under QEMU; this exceeds the GitHub-hosted 6h limit on purpose - use a self-hosted runner."
-          uv run python build.py --python-optimize all
-
-      # ---------------- push ----------------
       - name: Push to GHCR
         if: inputs.push
         run: |
@@ -177,9 +173,11 @@ jobs:
       - name: Summary
         if: always()
         shell: bash
+        env:
+          VER: ${{ steps.resolve.outputs.version }}
         run: |
           {
-            echo "## armv7 build: HA ${HA_VERSION} (${{ inputs.mode }})"
+            echo "## armv7 build: HA ${VER:-$HA_VERSION} (delta, deterministic)"
             echo
             echo "Registry: \`${REGISTRY}\`"
             echo
@@ -198,10 +196,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-logs-${{ inputs.ha_version }}-${{ inputs.mode }}
+          name: build-logs-${{ steps.resolve.outputs.version }}
           path: |
             log/
             logs/
+            freeze/
             tmp/**/seed-missing.txt
             tmp/*/*.log
           if-no-files-found: ignore

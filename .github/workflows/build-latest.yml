@@ -1,0 +1,42 @@
+name: Build latest official Home Assistant
+
+# Daily watcher: if home-assistant/core's latest stable release has no image in this
+# repo's GHCR namespace yet, dispatch build.yml for exactly that version (push=true).
+# Deterministic: the version is resolved once here and passed explicitly; build.yml
+# then derives every pin/tag from that release. Manual runs of this workflow do the
+# same check on demand. Safe to leave scheduled: an already-built release is a no-op.
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  packages: read
+  contents: read
+
+jobs:
+  check-and-dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Dispatch build if the latest official release is not built yet
+        shell: bash
+        run: |
+          VER=$(curl -fsSL https://api.github.com/repos/home-assistant/core/releases/latest | python3 -c "import sys,json;print(json.load(sys.stdin)['tag_name'])")
+          echo "latest official HA release: $VER"
+          REG=$(echo "ghcr.io/${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "checking $REG/armv7-homeassistant:$VER"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          if docker manifest inspect "$REG/armv7-homeassistant:$VER" >/dev/null 2>&1; then
+            echo "already built, nothing to do"
+            echo "## HA $VER already built" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "not built yet - dispatching build.yml"
+            gh workflow run build.yml --repo "${{ github.repository }}" --ref main \
+              -f ha_version="$VER" -f push=true
+            echo "## dispatched delta build for HA $VER" >> "$GITHUB_STEP_SUMMARY"
+          fi

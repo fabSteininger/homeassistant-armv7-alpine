@@ -1420,20 +1420,43 @@ def stage_pull(v: Versions) -> None:
 
 
 @beartype
-def stage_pull_base(v: Versions) -> None:
-    """Not in all: upstream's published base-python and homeassistant-base images for this
-    release's chain (UPSTREAM_REGISTRY, default upstream's GHCR namespace) under this build's
-    local names, so a delta build need not rebuild CPython and the ssocr/libcec/telldus/
-    picotts stages under QEMU. Requires --python-optimize: upstream's clean tags are the
-    optimized builds, the -noopt tags are not published. Images already present are kept."""
-    upstream = os.environ.get("UPSTREAM_REGISTRY", UPSTREAM_REGISTRY)
-    for img in (v.img_python, v.img_ha_base):
-        if succeeds(["docker", "image", "inspect", img]):
-            logger.info("image exists, keeping: %s", img)
-            continue
-        remote = f"{upstream}/{img.removeprefix(f'local/{OPT.name}/')}"
+def try_pull(img: str, upstream: str) -> bool:
+    """Pull upstream's exact image for a local tag and retag it; False if upstream has not
+    published that tag (a chain newer than upstream's last armv7 release)."""
+    remote = f"{upstream}/{img.removeprefix(f'local/{OPT.name}/')}"
+    try:
         run(["docker", "pull", "--platform", PLATFORM, remote])
         run(["docker", "tag", remote, img])
+        return True
+    except subprocess.CalledProcessError:
+        logger.warning("upstream image not available, will build it: %s", remote)
+        return False
+
+
+@beartype
+def stage_ensure_base(v: Versions) -> None:
+    """Not in all: guarantee this release's base-python and homeassistant-base images under
+    this build's local names, deterministically for the chain versions() resolved from the
+    HA tag. Preferred source is upstream's published images for the exact tags
+    (UPSTREAM_REGISTRY, default upstream's GHCR namespace), so a delta build need not
+    rebuild CPython and the ssocr/libcec/telldus/picotts stages under QEMU; a tag upstream
+    has not published yet (new monthly chain) is built here by the upstream stages instead.
+    Requires --python-optimize: upstream's clean base-python tag is the optimized build,
+    the -noopt tag is not published. The homeassistant-base fallback needs the wheels
+    builder and a seeded index, so run freeze + seeding before this stage."""
+    upstream = os.environ.get("UPSTREAM_REGISTRY", UPSTREAM_REGISTRY)
+    if not succeeds(["docker", "image", "inspect", v.img_python]) and not try_pull(v.img_python, upstream):
+        stage_base(v)
+        stage_python(v)
+    if not succeeds(["docker", "image", "inspect", v.img_ha_base]) and not try_pull(v.img_ha_base, upstream):
+        stage_wheels_builder(v)
+        stage_wheels_builder_deps(v)
+        stage_wheels_ha_base(v)
+        stage_ha_base(v)
+
+
+# Backward-compatible alias (first fork iteration named this pull_base).
+stage_pull_base = stage_ensure_base
 
 
 @beartype
