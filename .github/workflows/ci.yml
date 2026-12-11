@@ -48,6 +48,17 @@ jobs:
           print(f"stage names ok: {used}")
           PY
 
+      - name: Freeze files have no duplicate package pins
+        run: >
+          uv run python -c "
+          import glob, re
+          from collections import Counter
+          for f in sorted(glob.glob('freeze/*.txt')):
+              names = [re.sub(r'[-_.]+', '-', l.split('==')[0]).lower() for l in open(f) if '==' in l]
+              dups = [n for n, c in Counter(names).items() if c > 1]
+              assert not dups, f'{f}: duplicate pins {dups}'
+          print('freeze pins ok')"
+
       - name: seed_index.py runs
         run: uv run python tools/seed_index.py --help >/dev/null && echo ok
 
