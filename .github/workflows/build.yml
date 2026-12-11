@@ -145,7 +145,7 @@ jobs:
           mapfile -t V < <(uv run python /tmp/versions.py)
           [ "${#V[@]}" -eq 7 ] || { echo "versions.py produced ${#V[@]} lines, expected 7: ${V[*]}"; exit 1; }
           echo "chain resolved; python ${V[6]}; pin files: ${V[@]:0:6}"
-          uv run python tools/seed_index.py "${V[@]:0:6}" \
+          uv run python tools/seed_index.py "${V[@]:0:6}" --prefer-pypi \
             --wheels-dir wheels/musllinux --python "${V[6]}" \
             --report "tmp/seed-missing.txt"
 

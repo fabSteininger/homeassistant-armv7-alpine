@@ -78,8 +78,12 @@ from "whatever is current":
    stop applying — `ci.yml` pre-checks this for the default version).
 2. The freeze is read from the official `ghcr.io/home-assistant/home-assistant:<ha_version>`
    arm64 image (or the committed `freeze/official-<ha_version>.txt`).
-3. `tools/seed_index.py` downloads exactly the wheels matching the freeze +
-   requirements pins from the public index (the index only grows, pins are exact).
+3. `tools/seed_index.py --prefer-pypi` downloads from the public index only
+   the wheels matching the freeze + requirements pins that PyPI cannot serve
+   for armv7/musl/cp314 (pure and PyPI-shipped wheels come from PyPI in the
+   download stage) — valievkarim's index is used only where it is the sole
+   prebuilt source (HA's own musl index has no cp314 armv7 wheels). Pins in
+   neither place are compiled from sdist.
 4. `ensure_base` reuses published `armv7-base-python` /
    `armv7-homeassistant-base` images for the exact chain tags (our own GHCR
    copy first, then upstream's — same recipe); if neither exists yet
@@ -125,7 +129,7 @@ uv run python tools/seed_index.py \
   src/wheels-2026.10.0/requirements.txt \
   src/wheels-2026.10.0/requirements_cp314.txt \
   src/docker-2026.10.3/requirements.txt \
-  --wheels-dir wheels/musllinux --python 3.14 --report tmp/seed-missing.txt
+  --prefer-pypi --wheels-dir wheels/musllinux --python 3.14 --report tmp/seed-missing.txt
 
 uv run python build.py --python-optimize ensure_base
 uv run python build.py --python-optimize wheels_builder wheels_builder_deps wheels_builder_apk

@@ -11,10 +11,14 @@ wheels matching those pins are downloaded (musllinux armv7l for --python preferr
 pure none-any second) into DIR/<file> -- the full cumulative index is ~19k wheels and
 several GB, a delta build needs only this release's pins.
 
-Pins with no matching wheel in the public index are reported (and written to --report
-if given) but are not an error: they are the delta a build must download from PyPI
-(stage core_download) or compile (stage wheels_chunks). Download failures are fatal.
-No R2 credentials are needed, unlike tools/r2sync.py seed.
+Source preference: official sources first. With --prefer-pypi, pins PyPI itself can
+serve for this Python/platform (pure none-any, or a musllinux armv7 wheel PyPI ships)
+are NOT seeded -- plan/core_download fetches them from PyPI in the delta stages. The
+public index is then used only where it is the sole prebuilt source: compiled wheels
+PyPI has no armv7 musl build of (HA's own musl index likewise carries no cp314 armv7
+wheels). Pins with no wheel in either place are reported (and written to --report if
+given) but are not an error: they are compiled in stage wheels_chunks. Download
+failures are fatal. No R2 credentials are needed, unlike tools/r2sync.py seed.
 """
 
 import argparse
@@ -113,6 +117,18 @@ def download_one(job: tuple[str, Path]) -> str:
     raise RuntimeError(f"downloading {url} failed after 5 attempts") from last
 
 
+def pypi_serves(key: tuple[str, Version], cp_tag: str) -> bool:
+    """True if PyPI has a usable wheel (pure, or musllinux armv7 for this CPython) of
+    this exact pin. Any lookup failure counts as not served (seed falls back to the
+    public index, then to compiling)."""
+    name, version = key
+    try:
+        files = httpx.get(f"https://pypi.org/pypi/{name}/{version}/json", timeout=60).raise_for_status().json()["urls"]
+    except Exception:  # noqa: BLE001 - fallback is seeding/compiling, logged by caller counts
+        return False
+    return any(f["packagetype"] == "bdist_wheel" and acceptable(f["filename"], cp_tag) >= 0 for f in files)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -122,17 +138,25 @@ def main() -> None:
     parser.add_argument("--wheels-dir", type=Path, default=Path("wheels/musllinux"))
     parser.add_argument("--python", default="3.14", help="target CPython major.minor (default 3.14)")
     parser.add_argument("--report", type=Path, help="write pins missing from the public index here")
+    parser.add_argument("--prefer-pypi", action="store_true",
+                        help="skip seeding pins PyPI can serve (fetched later from PyPI); seed only what PyPI cannot")
     args = parser.parse_args()
 
     cp_tag = "cp" + args.python.replace(".", "")
     pins = read_pins(args.pins)
     logger.info("%d distinct pins from %d files", len(pins), len(args.pins))
     found = listing(args.index_url, pins, cp_tag)
-    missing = sorted(text for key, text in pins.items() if key not in found)
+    served_by_pypi: set[tuple[str, Version]] = set()
+    if args.prefer_pypi:
+        with ThreadPoolExecutor(WORKERS) as pool:
+            served_by_pypi = {k for k, ok in zip(pins, pool.map(lambda k: pypi_serves(k, cp_tag), pins), strict=True) if ok}
+        found = {k: v for k, v in found.items() if k not in served_by_pypi}
+        logger.info("%d pins served by PyPI (not seeded; fetched in core_download)", len(served_by_pypi))
+    missing = sorted(text for key, text in pins.items() if key not in found and key not in served_by_pypi)
     args.wheels_dir.mkdir(parents=True, exist_ok=True)
     todo = [(urljoin(args.index_url, fn), args.wheels_dir / fn) for fn in sorted(set(found.values()))
             if not (args.wheels_dir / fn).is_file()]
-    logger.info("%d pins matched in the public index (%d files), %d to download, %d missing",
+    logger.info("%d pins to seed from the public index (%d files, %d to download), %d neither on PyPI nor in the public index",
                 len(found), len(set(found.values())), len(todo), len(missing))
     if todo:
         with ThreadPoolExecutor(WORKERS) as pool:
