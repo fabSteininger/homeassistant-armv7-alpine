@@ -82,6 +82,8 @@ jobs:
         shell: bash
         run: |
           echo "REGISTRY=$(echo "$REGISTRY" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+          echo "HA_PARALLEL=$(nproc)" >> "$GITHUB_ENV"
+          echo "build parallelism: $(nproc) (HA_PARALLEL)"
           df -h /
           for d in /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache; do
             sudo rm -rf "$d" || true
@@ -111,6 +113,8 @@ jobs:
             cache/pip
             cache/uv-armv7
             cache/uv-hacs-armv7-native
+            tmp/*/wheels-plan
+            tmp/*/plan
           key: ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-${{ hashFiles('freeze/official-*.txt') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-
@@ -151,11 +155,23 @@ jobs:
       - name: Wheels builder images
         run: uv run python build.py --python-optimize wheels_builder wheels_builder_deps wheels_builder_apk
 
+      # Delta deliberately skips upstream's wheels_integrations/wheels_core builder jobs:
+      # after seeding + chunks every needed wheel is already in the local index, and those
+      # jobs only re-download/re-install all ~1,665 wheels under emulation to re-check them
+      # (the hour+ this step used to take). The core stage's --no-build install is the real
+      # gate (it fails loudly on any missing wheel) and verify asserts version parity.
       - name: Missing wheels, core image, verify
+        shell: bash
         run: |
-          uv run python build.py --python-optimize \
-            wheels_curl_cffi uv_resolve plan core_download wheels_chunks \
-            wheels_integrations wheels_core core verify
+          STAGES="wheels_curl_cffi"
+          if [ -f "tmp/$HA_VERSION/wheels-plan/resolved.txt" ] && [ -f "tmp/$HA_VERSION/plan/download.txt" ]; then
+            echo "reusing cached uv resolve + plan for $HA_VERSION"
+          else
+            STAGES="$STAGES uv_resolve plan"
+          fi
+          STAGES="$STAGES core_download wheels_chunks core verify"
+          echo "stages: $STAGES (HA_PARALLEL=$HA_PARALLEL)"
+          uv run python build.py --python-optimize $STAGES
 
       - name: Boot test
         if: inputs.boottest

@@ -33,12 +33,15 @@ jobs:
         run: |
           uv run python - <<'PY'
           import pathlib
+          import re
           import build
           text = pathlib.Path(".github/workflows/build.yml").read_text().replace("\\\n", " ")
           used = []
           for line in text.splitlines():
             if "build.py --python-optimize" in line:
-              used += line.split("--python-optimize", 1)[1].split()
+              used += [t for t in line.split("--python-optimize", 1)[1].split() if not t.startswith("$")]
+          for quoted in re.findall(r'STAGES="([^"]*)"', text):
+            used += [t for t in quoted.split() if not t.startswith("$")]
           assert used, "no build.py invocations found in build.yml"
           unknown = [s for s in used if s not in build.STAGE_FUNCTIONS]
           assert not unknown, f"unknown stages in build.yml: {unknown} (used: {used})"

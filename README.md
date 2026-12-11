@@ -86,6 +86,11 @@ from "whatever is current":
 5. `plan`/`core_download`/`wheels_chunks` compile or download only pins still
    missing, then `core` builds and `verify` asserts version parity with the
    official image. `push` publishes to `ghcr.io/<owner>/<repo>/...`.
+   (Upstream's `wheels_integrations`/`wheels_core` re-check jobs are skipped in
+   the delta: they re-install all ~1,665 wheels under emulation to re-verify
+   what seeding + chunks already provided. The core stage's `--no-build`
+   install fails loudly if any wheel is missing, and `verify` catches drift.
+   Set `HA_PARALLEL=<n>` locally to match your CPU count.)
 
 Patch releases (2026.12.2 → 2026.12.3 …) share the chain and index with their
 `.0`, so step 5 is a handful of wheels. A brand-new monthly chain may need
@@ -124,7 +129,7 @@ uv run python build.py --python-optimize ensure_base
 uv run python build.py --python-optimize wheels_builder wheels_builder_deps wheels_builder_apk
 uv run python build.py --python-optimize \
   wheels_curl_cffi uv_resolve plan core_download wheels_chunks \
-  wheels_integrations wheels_core core verify
+  core verify
 uv run python build.py --python-optimize push   # gh auth login -h github.com -s write:packages
 ```
 

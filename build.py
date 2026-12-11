@@ -180,8 +180,10 @@ PATCHELF_SHA256 = "9fd8cfe5eea206219cbc4a13bb3b1e051641976e2069a1146d3d015da0cdd
 PATCHELF = ROOT / "cache" / f"patchelf-{PATCHELF_VERSION}"
 
 # Concurrent builders for the remaining packages, one build job each: under QEMU most packages
-# spend their time in single-threaded steps, so one builder at -jN leaves most CPUs idle
-PARALLEL = 8
+# spend their time in single-threaded steps, so one builder at -jN leaves most CPUs idle.
+# HA_PARALLEL overrides the count (CI sets it to the runner's core count; oversubscribing
+# emulated containers beyond the host cores thrashes).
+PARALLEL = int(os.environ.get("HA_PARALLEL", "8"))
 # Built alone with all CPUs before the parallel builders (hours at one job)
 HEAVY = ["grpcio"]
 SINGLE_JOB_ENV = ["BUILDER_JOBS=1", "CARGO_BUILD_JOBS=1", "CMAKE_BUILD_PARALLEL_LEVEL=1", "GRPC_PYTHON_BUILD_EXT_COMPILER_JOBS=1"]
@@ -927,11 +929,14 @@ def chunks_build(v: Versions, plan_dir: Path, workdir: Path, tag: str, cache: st
     # One container per package from a queue, PARALLEL at a time (GNU parallel): a slow build only
     # holds up its own slot. Failures come from parallel's job log.
     jobs, tags = [], []
+    # Single-threaded per package only makes sense with many packages in flight; a lone
+    # remaining package (delta builds: typically meteorjson) may use all cores instead.
+    job_env = env if len(rest) == 1 else [*env, *SINGLE_JOB_ENV]
     for pin in rest:
         pkg_tag = f"{tag}-{re.sub(r'[^A-Za-z0-9_.-]', '-', pin.replace('==', '-'))}"
         req = runs / f"{pkg_tag}.txt"
         req.write_text(pin + "\n")
-        cmd = chunk_cmd(v, cache, workdir, pkg_tag, req, skip, [*env, *SINGLE_JOB_ENV])
+        cmd = chunk_cmd(v, cache, workdir, pkg_tag, req, skip, job_env)
         jobs.append(f"{shlex.join(cmd)} > {shlex.quote(str(v.logs / f'{pkg_tag}.log'))} 2>&1")
         tags.append(pkg_tag)
     if jobs:
