@@ -10,8 +10,10 @@ name: Build latest official Home Assistant
 # their armv7 base image for this release's chain (their armv7 release for a new
 # monthly usually lands a few days after HA's). Dispatching before that degenerates
 # into building the base chain + most wheels under emulation (hours, may hit the
-# job timeout). So the watcher waits - rechecking daily - until upstream's
-# armv7-base-python tag for the exact chain exists.
+# job timeout). So the watcher waits up to 3 days for upstream's armv7-base-python
+# tag for the exact chain, then dispatches anyway (the build then builds
+# the base chain from official docker-base sources via ensure_base;
+# wheels for unchanged pins seed from the cumulative public index either way).
 
 on:
   schedule:
@@ -50,12 +52,21 @@ jobs:
             BUILD_FROM=$(curl -fsSL "https://raw.githubusercontent.com/home-assistant/docker/$DOCKER_VER/Dockerfile" 2>/dev/null | sed -n 's/^ARG BUILD_FROM=.*base-python:\([^ ]*\).*/\1/p' | head -1 || true)
           fi
           echo "chain for $VER: docker=$DOCKER_VER base-python=$BUILD_FROM"
-          if [ -z "$BUILD_FROM" ] || ! docker manifest inspect "ghcr.io/valievkarim/homeassistant-armv7-alpine/armv7-base-python:$BUILD_FROM" >/dev/null 2>&1; then
+          UPSTREAM_OK=0
+          if [ -n "$BUILD_FROM" ] && docker manifest inspect "ghcr.io/valievkarim/homeassistant-armv7-alpine/armv7-base-python:$BUILD_FROM" >/dev/null 2>&1; then
+            UPSTREAM_OK=1
+          fi
+          AGE_DAYS=$(curl -fsSL https://api.github.com/repos/home-assistant/core/releases/latest 2>/dev/null | python3 -c "import sys,json,datetime; d=json.load(sys.stdin); p=datetime.datetime.fromisoformat(d['published_at'].replace('Z','+00:00')); print((datetime.datetime.now(datetime.timezone.utc)-p).days)" 2>/dev/null || echo 99)
+          echo "upstream base ready: $UPSTREAM_OK, release age: ${AGE_DAYS}d"
+          if [ "$UPSTREAM_OK" = 0 ] && [ "$AGE_DAYS" -lt 3 ]; then
             echo "upstream armv7 base image for this chain not published yet - waiting, will recheck tomorrow"
-            echo "## HA $VER: waiting for upstream armv7 base image (base-python:$BUILD_FROM)" >> "$GITHUB_STEP_SUMMARY"
+            echo "## HA $VER: waiting for upstream armv7 base image (base-python:$BUILD_FROM), release age ${AGE_DAYS}d" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          echo "upstream ready - dispatching build.yml"
+          if [ "$UPSTREAM_OK" = 0 ]; then
+            echo "dispatching anyway after ${AGE_DAYS}d: ensure_base will build the base chain from official docker-base sources"
+          fi
+          echo "dispatching build.yml for $VER"
           gh workflow run build.yml --repo "${{ github.repository }}" --ref main \
             -f ha_version="$VER" -f push=true
           echo "## dispatched delta build for HA $VER" >> "$GITHUB_STEP_SUMMARY"
