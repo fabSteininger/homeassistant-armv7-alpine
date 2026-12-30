@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build every HA release in VERSIONS below (fork default: just 2026.12.2; the
+# Build every HA release in VERSIONS below (fork default: just 2026.12.4; the
 # commented-out older releases work too - 6.x dropped: av-16.0.1 cannot compile
 # in the 2026.06.0 builder).
 # Usage: ./build-3.sh [stages...] (default: all), e.g.
@@ -22,7 +22,7 @@ if [ "${#STAGES[@]}" -eq 0 ]; then
 fi
 
 VERSIONS=(
-  2026.12.2
+  2026.12.4
 #  2026.11.3
 #  2026.11.2
 #  2026.11.1

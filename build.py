@@ -129,7 +129,7 @@ def merge_staged_wheel(staged: Path) -> Path:
 
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_HA_VERSION = "2026.12.2"
+DEFAULT_HA_VERSION = "2026.12.4"
 
 # Registry upstream's release images are published to (stage_pull_base: the base-python and
 # homeassistant-base images a delta build reuses instead of rebuilding them under QEMU).

@@ -44,7 +44,7 @@ on:
         default: "360"
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 concurrency:
@@ -185,6 +185,34 @@ jobs:
             docker tag "local/wheels/armv7-homeassistant:${HA_VERSION}" "${REGISTRY}/armv7-homeassistant:latest"
             docker push "${REGISTRY}/armv7-homeassistant:latest"
           fi
+
+      # Every successful build publishes a GitHub Release (idempotent: an existing
+      # v<HA_VERSION> release is left untouched, the GHCR image is the deliverable).
+      - name: GitHub Release
+        if: inputs.push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          TAG="v${HA_VERSION}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1;then
+            echo "release $TAG already exists, skipping"
+            exit 0
+          fi
+          cat > /tmp/release-notes.md <<EOF
+          Home Assistant Core **${HA_VERSION}** for 32-bit ARM (linux/arm/v7), built by this repo's deterministic delta pipeline from the official HA ${HA_VERSION} sources and the official image's exact package pins.
+
+          ## Install
+
+          \`\`\`bash
+          docker pull ${REGISTRY}/armv7-homeassistant:${HA_VERSION}
+          \`\`\`
+
+          Actions run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (verify stage must have passed).
+
+          Unofficial build, not affiliated with the Open Home Foundation.
+          EOF
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Home Assistant armv7 ${HA_VERSION}" --notes-file /tmp/release-notes.md --target main
 
       # Save progress even when the build failed/timed out, so a rerun resumes from the
       # wheels built so far instead of re-seeding/compiling them (the cache post-step

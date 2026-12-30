@@ -1,4 +1,4 @@
-# Home Assistant for armv7 (Alpine/musl) — 2026.12.2 fork
+# Home Assistant for armv7 (Alpine/musl) — 2026.12.4 fork
 
 Unofficial fork of [valievkarim/homeassistant-armv7-alpine](https://github.com/valievkarim/homeassistant-armv7-alpine),
 which builds Home Assistant Core images and a matching Python wheel index for
@@ -10,8 +10,8 @@ Open Home Foundation.
 This fork adds what upstream's setup lacked for a reproducible rebuild of a
 newer release:
 
-- **2026.12.2**: `DEFAULT_HA_VERSION`, `build-3.sh`, and the per-release records
-  updated to the latest patch release (2026-12-10). Its whole base chain
+- **2026.12.4**: `DEFAULT_HA_VERSION`, `build-3.sh`, and the per-release records
+  updated to the latest patch release (2026-12-28). Its whole base chain
   (docker `2026.10.3`, wheels `2026.10.0`, CPython 3.14.10, Alpine 3.24) is
   identical to 2026.12.0's, and all four `patches/*.patch` apply cleanly
   (verified; `ha-version-compat.md`).
@@ -41,7 +41,7 @@ ghcr.io/fabSteininger/homeassistant-armv7-alpine/armv7-homeassistant:2026.12.2
 
 Upstream's published tags (same image naming, `ghcr.io/valievkarim/...`):
 `2026.7.0`–`2026.7.4`, `2026.8.0`–`2026.8.3`, `2026.9.0`–`2026.9.4`,
-`2026.10.0`–`2026.10.4`, `2026.11.0`–`2026.11.3`, `2026.12.0`.
+`2026.10.0`–`2026.10.4`, `2026.11.0`–`2026.11.3`, `2026.12.0`–`2026.12.4`.
 
 ## Running it
 
@@ -98,7 +98,7 @@ from "whatever is current":
    install fails loudly if any wheel is missing, and `verify` catches drift.
    Set `HA_PARALLEL=<n>` locally to match your CPU count.)
 
-Patch releases (2026.12.2 → 2026.12.3 …) share the chain and index with their
+Patch releases (2026.12.2 → 2026.12.4 …) share the chain and index with their
 `.0`, so step 5 is a handful of wheels. A brand-new monthly chain may need
 more compiled wheels until upstream's armv7 release for it lands — the same
 pipeline still produces the image, it just takes longer (use a `self-hosted`
@@ -115,17 +115,17 @@ Prerequisites: Docker with armv7 binfmt/QEMU (`docker run --privileged
 [uv](https://docs.astral.sh/uv/), GNU parallel, and `gh` (push only, with
 `write:packages`).
 
-Delta rebuild of 2026.12.2 (minutes-to-hours, depending on QEMU):
+Delta rebuild of 2026.12.4 (minutes-to-hours, depending on QEMU):
 
 ```bash
-export HA_VERSION=2026.12.2
+export HA_VERSION=2026.12.4
 export REGISTRY=ghcr.io/<you>/homeassistant-armv7-alpine   # push/pull destination
 
 uv run python build.py --python-optimize freeze
 uv run python tools/seed_index.py \
-  freeze/official-2026.12.2.txt \
-  src/core-2026.12.2/requirements.txt \
-  src/core-2026.12.2/requirements_all.txt \
+  freeze/official-2026.12.4.txt \
+  src/core-2026.12.4/requirements.txt \
+  src/core-2026.12.4/requirements_all.txt \
   src/wheels-2026.10.0/requirements.txt \
   src/wheels-2026.10.0/requirements_cp314.txt \
   src/docker-2026.10.3/requirements.txt \
@@ -139,7 +139,7 @@ uv run python build.py --python-optimize \
 uv run python build.py --python-optimize push   # gh auth login -h github.com -s write:packages
 ```
 
-(The `src/<repo>-<tag>` paths are those the 2026.12.2 chain resolves to; for
+(The `src/<repo>-<tag>` paths are those the 2026.12.4 chain resolves to; for
 another `HA_VERSION` they follow from `build.versions()` — after any
 `build.py` run, just `ls src/`.)
 
@@ -147,7 +147,7 @@ Full from-scratch rebuild (upstream's original path — hours to days under QEMU
 
 ```bash
 ./build-3.sh                      # every release in its VERSIONS list
-# or: HA_VERSION=2026.12.2 ./build.py --python-optimize all push
+# or: HA_VERSION=2026.12.4 ./build.py --python-optimize all push
 ```
 
 ## Wheel index
