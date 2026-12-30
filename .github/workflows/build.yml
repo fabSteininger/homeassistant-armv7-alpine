@@ -214,11 +214,13 @@ jobs:
           EOF
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Home Assistant armv7 ${HA_VERSION}" --notes-file /tmp/release-notes.md --target main
 
-      # Save progress even when the build failed/timed out, so a rerun resumes from the
+      # Save progress when the build failed/timed out, so a rerun resumes from the
       # wheels built so far instead of re-seeding/compiling them (the cache post-step
-      # alone is skipped on failure). Duplicate-key on success is a harmless warning.
-      - name: Save cache even on failure
-        if: always()
+      # alone is skipped on failure). Only on failure, and with a unique key: on
+      # success the post-step saves under the standard key, and two saves racing
+      # for one immutable key just warn "Unable to reserve cache".
+      - name: Save cache on failure
+        if: failure()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -230,7 +232,7 @@ jobs:
             cache/uv-hacs-armv7-native
             tmp/*/wheels-plan
             tmp/*/plan
-          key: ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-${{ hashFiles('freeze/official-*.txt') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-${{ hashFiles('freeze/official-*.txt') }}-run${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Summary
         if: always()
