@@ -115,10 +115,15 @@ jobs:
             cache/uv-hacs-armv7-native
             tmp/*/wheels-plan
             tmp/*/plan
-          key: ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-${{ hashFiles('freeze/official-*.txt') }}
+          # No hashFiles in the key: every new freeze file changed it, so the primary
+          # key never hit, restore relied on same-version prefixes (stale), and
+          # successful saves collided with a stale failed-run entry under an
+          # immutable key and were silently dropped. Version-scoped key +
+          # any-version restore prefix: newest matching cache wins across releases.
+          key: ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-
-            ${{ runner.os }}-${{ runner.arch }}-wheels-
+            ${{ runner.os }}-${{ runner.arch }}-ha
 
       - name: Freeze pins from the official image
         run: |
@@ -232,7 +237,7 @@ jobs:
             cache/uv-hacs-armv7-native
             tmp/*/wheels-plan
             tmp/*/plan
-          key: ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-${{ hashFiles('freeze/official-*.txt') }}-run${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ runner.os }}-${{ runner.arch }}-ha${{ steps.resolve.outputs.version }}-wheels-run${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Summary
         if: always()
