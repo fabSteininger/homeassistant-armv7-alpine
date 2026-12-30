@@ -21,10 +21,11 @@ RUN apk upgrade --no-cache
 # libxslt first. Version-constraining the whole stack (libxml2>=2.15, libxslt>=1.1.45
 # and their -dev/-utils, plus ffmpeg/gettext/hwloc consumers) to edge
 # in the same solve (unversioned names resolve to the stable candidates
-# and re-create the conflict)
+# and re-create the conflict; ffmpeg's edge rebuild lives in
+# edge/community, which must be listed or libxml2.so.2 ffmpeg blocks it)
 # upgrades every dependent together; the builder image is a build tool, so
 # running its system libs from edge is contained (wheels are audited).
-RUN apk add --no-progress --no-cache -u --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main \
+RUN apk add --no-progress --no-cache -u --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community \
         rust cargo 'libxml2>=2.15' 'libxml2-dev>=2.15' 'libxml2-utils>=2.15' 'libxslt>=1.1.45' 'libxslt-dev>=1.1.45' ffmpeg gettext hwloc \
         $(echo "${APK}" | tr ';' ' ') \
         opus-dev libvpx-dev libsrtp-dev postgresql-dev mariadb-dev geos-dev \
