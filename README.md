@@ -1,4 +1,7 @@
-# Home Assistant for armv7 (Alpine/musl) — 2026.12.4 fork
+# Home Assistant for armv7 (Alpine/musl)
+
+[![Build armv7 Home Assistant image](https://github.com/fabSteininger/homeassistant-armv7-alpine/actions/workflows/build.yml/badge.svg)](https://github.com/fabSteininger/homeassistant-armv7-alpine/actions/workflows/build.yml)
+[![CI (static checks)](https://github.com/fabSteininger/homeassistant-armv7-alpine/actions/workflows/ci.yml/badge.svg)](https://github.com/fabSteininger/homeassistant-armv7-alpine/actions/workflows/ci.yml)
 
 Unofficial fork of [valievkarim/homeassistant-armv7-alpine](https://github.com/valievkarim/homeassistant-armv7-alpine),
 which builds Home Assistant Core images and a matching Python wheel index for
@@ -10,45 +13,69 @@ Open Home Foundation.
 This fork adds what upstream's setup lacked for a reproducible rebuild of a
 newer release:
 
-- **2026.12.4**: `DEFAULT_HA_VERSION`, `build-3.sh`, and the per-release records
-  updated to the latest patch release (2026-12-28). Its whole base chain
-  (docker `2026.10.3`, wheels `2026.10.0`, CPython 3.14.10, Alpine 3.24) is
-  identical to 2026.12.0's, and all four `patches/*.patch` apply cleanly
-  (verified; `ha-version-compat.md`).
+- **2026.12.4** is the current default (`DEFAULT_HA_VERSION`, `build-3.sh`,
+  `freeze/official-2026.12.4.txt`). Its whole base chain (docker `2026.10.3`,
+  wheels `2026.10.0`, CPython 3.14.10, Alpine 3.24) is identical to
+  2026.12.0's, and all four `patches/*.patch` apply cleanly (verified;
+  `ha-version-compat.md`).
 - **GitHub Actions pipeline** (`.github/workflows/build.yml`) that rebuilds the
-  image and pushes it to GHCR — `ghcr.io/<repo-owner>/<repo>/armv7-homeassistant:<version>`.
-  It always builds the **delta**: reuse upstream's already published
-  `armv7-base-python`/`armv7-homeassistant-base` images and public wheel index
-  for the release's exact base chain, and compile only the missing wheels, so it
-  fits in GitHub-hosted runner limits. A scheduled watcher
+  image, pushes it to GHCR, moves the floating tags, and publishes a GitHub
+  Release — always as a **delta** (reuse published base images and wheel
+  index for the release's exact chain, compile only the missing wheels), so
+  it fits in GitHub-hosted runner limits. A scheduled watcher
   (`.github/workflows/build-latest.yml`) dispatches it automatically for each
   new official Home Assistant release.
 - `tools/seed_index.py`: seeds a local wheel directory from the public index
-  over plain HTTP, downloading only the wheels the requested release's pins need
-  (no R2 credentials needed).
+  over plain HTTP, downloading only the wheels the requested release's pins
+  need and that PyPI cannot serve (no R2 credentials needed).
 - `build.py` stages `ensure_base` (reuse base images for the exact chain
   tags: our own GHCR copy first, then upstream's, else built from the
-  official CPython/docker-base sources) and `core_download` (PyPI wheels from the plan), and a CI-aware `push`
-  stage (`GITHUB_TOKEN`, `$REGISTRY`, skips images a delta build did not produce).
+  official CPython/docker-base sources) and `core_download` (PyPI wheels
+  from the plan), and a CI-aware `push` stage (`GITHUB_TOKEN`, `$REGISTRY`,
+  skips images a delta build did not produce).
 
 ## Images
 
-Latest built by this repo's pipeline (replace `OWNER` with the repo owner):
+Latest built by this repo's pipeline:
 
 ```
-ghcr.io/fabSteininger/homeassistant-armv7-alpine/armv7-homeassistant:2026.12.2
+ghcr.io/fabSteininger/homeassistant-armv7-alpine/armv7-homeassistant:latest
+ghcr.io/fabSteininger/homeassistant-armv7-alpine/armv7-homeassistant:stable
+ghcr.io/fabSteininger/homeassistant-armv7-alpine/armv7-homeassistant:2026.12.4
 ```
+
+| Tag | Meaning |
+|---|---|
+| `:latest`, `:stable` | Newest successful build (moved automatically on every successful push) |
+| `:<version>` | Pinned release, e.g. `2026.12.4` — checksum-stable, recommended for Compose files |
+
+This repo's published versions: `2026.12.2`, `2026.12.3`, `2026.12.4`
+(each also has a GitHub Release `v<version>`).
 
 Upstream's published tags (same image naming, `ghcr.io/valievkarim/...`):
 `2026.7.0`–`2026.7.4`, `2026.8.0`–`2026.8.3`, `2026.9.0`–`2026.9.4`,
-`2026.10.0`–`2026.10.4`, `2026.11.0`–`2026.11.3`, `2026.12.0`–`2026.12.4`.
+`2026.10.0`–`2026.10.4`, `2026.11.0`–`2026.11.3`, `2026.12.0`–`2026.12.4`,
+plus upstream's own `:latest`/`:stable`.
 
 ## Running it
 
 Follow the official [Home Assistant Container guide](https://www.home-assistant.io/installation/linux/),
-replacing `ghcr.io/home-assistant/home-assistant:stable` with the image tag
-above. The guide's Compose file already maps a persistent `/config` volume;
-keep that mapping.
+replacing `ghcr.io/home-assistant/home-assistant:stable` with one of the
+image tags above. The guide's Compose file already maps a persistent
+`/config` volume; keep that mapping. Minimal example:
+
+```yaml
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/fabSteininger/homeassistant-armv7-alpine/armv7-homeassistant:2026.12.4
+    volumes:
+      - ./config:/config
+    network_mode: host
+    privileged: true
+```
+
+Then start it as in the official guide and open http://\<device\>:8123.
 
 ## Building via GitHub Actions (recommended)
 
@@ -58,14 +85,22 @@ keep that mapping.
    visibility → Public, once).
 2. **Actions → Build armv7 Home Assistant image → Run workflow.** Input
    `ha_version` defaults to `latest` (newest stable official release, resolved
-   once at run start); pass an explicit version such as `2026.12.2` to rebuild
-   that exact release. Optional inputs: `boottest`, `tag_latest`,
-   `timeout_minutes`, `runner` (e.g. `self-hosted`).
-3. The scheduled **Build latest official Home Assistant** workflow
+   once at run start); pass an explicit version such as `2026.12.4` to rebuild
+   that exact release. Optional inputs: `boottest`, `tag_latest` (default
+   `true`: also moves `:latest`/`:stable`), `timeout_minutes`, `runner`
+   (e.g. `self-hosted`).
+3. On success the run pushes `ghcr.io/<owner>/<repo>/armv7-homeassistant:<version>`
+   (plus `:latest`/`:stable`), creates the GitHub Release `v<version>`, and
+   saves the wheel cache for the next run.
+4. The scheduled **Build latest official Home Assistant** workflow
    (`.github/workflows/build-latest.yml`, daily) checks whether the newest
    official release already has an image in GHCR and dispatches the build
    above for it if not — that is the whole "new release" process, no manual
-   steps. It is a no-op for releases already built.
+   steps. It waits up to 3 days for upstream's armv7 base image of a brand-new
+   chain before building the base from official sources itself, and is a
+   no-op for releases already built. To re-point `:latest`/`:stable` at an
+   already-published version without rebuilding, run the
+   **Tag latest/stable** workflow.
 
 ### Why the delta build is deterministic for future releases
 
@@ -91,7 +126,8 @@ from "whatever is current":
    CPython/docker-base sources at the resolved tag.
 5. `plan`/`core_download`/`wheels_chunks` compile or download only pins still
    missing, then `core` builds and `verify` asserts version parity with the
-   official image. `push` publishes to `ghcr.io/<owner>/<repo>/...`.
+   official image. `push` publishes to `ghcr.io/<owner>/<repo>/...`, followed
+   by the `:latest`/`:stable` floating tags and the GitHub Release.
    (Upstream's `wheels_integrations`/`wheels_core` re-check jobs are skipped in
    the delta: they re-install all ~1,665 wheels under emulation to re-verify
    what seeding + chunks already provided. The core stage's `--no-build`
@@ -99,14 +135,15 @@ from "whatever is current":
    Set `HA_PARALLEL=<n>` locally to match your CPU count.)
 
 Patch releases (2026.12.2 → 2026.12.4 …) share the chain and index with their
-`.0`, so step 5 is a handful of wheels. A brand-new monthly chain may need
-more compiled wheels until upstream's armv7 release for it lands — the same
-pipeline still produces the image, it just takes longer (use a `self-hosted`
-runner and larger `timeout_minutes` in that case).
+`.0`, so step 5 is a handful of wheels (~16 minutes warm-cache). A brand-new
+monthly chain may need more compiled wheels until upstream's armv7 release
+for it lands — the same pipeline still produces the image, it just takes
+longer (use a `self-hosted` runner and larger `timeout_minutes` in that case).
 
 Every push/PR to `main` also runs `.github/workflows/ci.yml`: Python compiles,
 workflow YAML parses, `build.yml` stage names are checked against `build.py`,
-and the version chain + patches are verified against `DEFAULT_HA_VERSION`.
+freeze files are checked for duplicate pins, and the version chain + patches
+are verified against `DEFAULT_HA_VERSION`.
 
 ## Rebuilding locally
 
