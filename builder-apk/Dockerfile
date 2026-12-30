@@ -18,12 +18,14 @@ RUN apk upgrade --no-cache
 # separate edge transaction half-upgrades the image (edge rust -> llvm23 ->
 # libxml2.so.16 conflicts with stable libxml2-dev's =2.13.9 pin), and even a
 # single transaction fails while stable candidates satisfy libxml2-dev/
-# libxslt first. Pinning the whole stack (libxml2, libxslt and their -dev/
-# -utils, plus ffmpeg/gettext/hwloc consumers) to edge in the same solve
+# libxslt first. Version-constraining the whole stack (libxml2>=2.15, libxslt>=1.1.45
+# and their -dev/-utils, plus ffmpeg/gettext/hwloc consumers) to edge
+# in the same solve (unversioned names resolve to the stable candidates
+# and re-create the conflict)
 # upgrades every dependent together; the builder image is a build tool, so
 # running its system libs from edge is contained (wheels are audited).
 RUN apk add --no-progress --no-cache -u --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main \
-        rust cargo libxml2 libxml2-dev libxml2-utils libxslt libxslt-dev ffmpeg gettext hwloc \
+        rust cargo 'libxml2>=2.15' 'libxml2-dev>=2.15' 'libxml2-utils>=2.15' 'libxslt>=1.1.45' 'libxslt-dev>=1.1.45' ffmpeg gettext hwloc \
         $(echo "${APK}" | tr ';' ' ') \
         opus-dev libvpx-dev libsrtp-dev postgresql-dev mariadb-dev geos-dev \
         libunwind-dev yajl-dev proj-dev proj-util libheif-dev
