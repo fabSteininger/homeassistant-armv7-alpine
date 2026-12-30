@@ -1,0 +1,42 @@
+name: Tag latest/stable
+
+# Retags an already-published armv7-homeassistant:<version> image as :latest and
+# :stable without a rebuild (the manifest is copied, blobs are shared). Used to
+# bootstrap floating tags; build.yml does this after every successful push.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Published armv7-homeassistant version to tag (e.g. 2026.12.4)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REGISTRY: ghcr.io/${{ github.repository }}
+    steps:
+      - name: Lowercase registry
+        run: echo "REGISTRY=$(echo "$REGISTRY" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
+      - name: Retag version as latest/stable
+        shell: bash
+        env:
+          VER: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          IMG="${REGISTRY}/armv7-homeassistant"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker pull --platform linux/arm/v7 "${IMG}:${VER}"
+          docker tag "${IMG}:${VER}" "${IMG}:latest"
+          docker tag "${IMG}:${VER}" "${IMG}:stable"
+          docker push "${IMG}:latest"
+          docker push "${IMG}:stable"
+          echo "tagged ${IMG}:latest and ${IMG}:stable -> ${VER}" >> "$GITHUB_STEP_SUMMARY"

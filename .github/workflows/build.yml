@@ -35,9 +35,9 @@ on:
         type: boolean
         default: false
       tag_latest:
-        description: "Also tag/push :latest for the core image"
+        description: "Also tag/push :latest/:stable for the core image (default on: every successful build moves the floating tags)"
         type: boolean
-        default: false
+        default: true
       timeout_minutes:
         description: "Job timeout in minutes (GitHub-hosted runners are capped at 360)"
         type: string
@@ -187,8 +187,10 @@ jobs:
         run: |
           uv run python build.py --python-optimize push
           if [ "${{ inputs.tag_latest }}" = "true" ]; then
-            docker tag "local/wheels/armv7-homeassistant:${HA_VERSION}" "${REGISTRY}/armv7-homeassistant:latest"
-            docker push "${REGISTRY}/armv7-homeassistant:latest"
+            for FLOAT in latest stable; do
+              docker tag "local/wheels/armv7-homeassistant:${HA_VERSION}" "${REGISTRY}/armv7-homeassistant:${FLOAT}"
+              docker push "${REGISTRY}/armv7-homeassistant:${FLOAT}"
+            done
           fi
 
       # Every successful build publishes a GitHub Release (idempotent: an existing
